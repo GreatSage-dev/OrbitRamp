@@ -13,16 +13,16 @@
 ```bash
 npm install && npm run dev
 ```
-Then open **`http://localhost:3030/judge`** (no wallet extension and no XLM needed).
+Then open **`http://localhost:3030/dashboard`** (full live On-Ramp & Withdraw app) or **`http://localhost:3030/judge`** (landing page + inline verifier). See `JUDGES.md` for a 60-second walkthrough (no wallet extension and no XLM needed).
 
 ## Verification Commands
 ```bash
-npm test               # Full 7-suite pyramid (103 checks: contract + crypto + http + perf + e2e + lint + live verify)
+npm test               # Full 7-suite pyramid (105 checks: contract + crypto + http + perf + e2e + lint + live verify)
 npm run test:contract  # 24 Soroban Rust unit, auth, adversarial & property/conservation tests (cargo test)
 npm run test:crypto    # 35 RFC 6376 DKIM, BN254 pairing soundness, Pedersen fuzz & AES-GCM tests
-npm run test:http      # 16 live /judge HTTP API, boundary, security & Testnet replay integration tests
+npm run test:http      # 17 live /judge & /dashboard HTTP API, boundary, security & Testnet replay tests
 npm run test:perf      # 6 prover latency, DKIM/GCM throughput, memory & concurrent load stress tests
-npm run test:e2e       # 8 frontend DOM, inline JS syntax, artifact & honesty E2E checks
+npm run test:e2e       # 9 frontend DOM, inline JS syntax, artifact & honesty E2E checks
 npm run check:words    # Plain-English zero-slop linter on README.md
 npm run verify         # Smoke crypto + live Protocol 30 Testnet Horizon TX checks + secret scan
 ```
