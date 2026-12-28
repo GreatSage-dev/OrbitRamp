@@ -47,6 +47,14 @@ async function main() {
       assert.ok(html.includes('/api/prove-and-settle'));
     });
 
+    await test('2b. GET /dashboard renders OrbitRamp Dashboard console (200 OK)', async () => {
+      const r = await fetch(`${BASE}/dashboard`);
+      assert.equal(r.status, 200);
+      const html = await r.text();
+      assert.ok(html.includes('OrbitRamp Dashboard'));
+      assert.ok(html.includes('VERIFICATION PIPELINE'));
+    });
+
     await test('3. GET /api/status returns valid Protocol 30 deployment schema', async () => {
       const t0 = performance.now();
       const r = await fetch(`${BASE}/api/status`);

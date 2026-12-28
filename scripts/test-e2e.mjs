@@ -62,6 +62,16 @@ function main() {
     assert.match(readme, /What is real and what is simplified/i);
   });
 
+  test('9. /dashboard HTML & inline JS compile cleanly via Node vm.Script (0 syntax errors)', () => {
+    const dashHtml = fs.readFileSync(path.resolve('apps/web/public/dashboard.html'), 'utf8');
+    assert.match(dashHtml, /OrbitRamp Dashboard/);
+    const scripts = [...dashHtml.matchAll(/<script(?![^>]*src=)[^>]*>([\s\S]*?)<\/script>/gi)];
+    assert.ok(scripts.length >= 1, 'Expected inline script in dashboard.html');
+    for (const [idx, m] of scripts.entries()) {
+      new vm.Script(m[1], { filename: `dashboard.html#script-${idx}` });
+    }
+  });
+
   console.log(`\n=== ALL ${passed} FRONTEND & E2E CHECKS PASSED (exit 0) ===`);
 }
 

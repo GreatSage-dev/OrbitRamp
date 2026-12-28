@@ -243,9 +243,13 @@ app.post('/api/prove-and-settle', async (req, res) => {
   }
 });
 
-// Serve /judge directly to the same workbench
+// Serve /judge directly to the landing workbench & /dashboard to the app console
 app.get('/judge', (_req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));
+});
+
+app.get('/dashboard', (_req, res) => {
+  res.sendFile(path.join(publicDir, 'dashboard.html'));
 });
 
 const PORT = process.env.PORT || 3030;
