@@ -1,0 +1,702 @@
+#![no_std]
+
+use soroban_sdk::{
+    contract, contracterror, contractevent, contractimpl, contracttype,
+    crypto::bn254::{Bn254Fr, Bn254G1Affine, Bn254G2Affine},
+    token, Address, Bytes, BytesN, Env, MuxedAddress, Symbol, Vec, U256,
+};
+
+#[contracterror]
+#[derive(Copy, Clone, Debug, Eq, PartialEq, PartialOrd, Ord)]
+#[repr(u32)]
+pub enum OrbitError {
+    AlreadyInitialized = 1,
+    NotInitialized = 2,
+    Unauthorized = 3,
+    MalformedVerifyingKey = 4,
+    UntrustedDkimKey = 5,
+    NullifierAlreadyUsed = 6,
+    InvalidZkProof = 7,
+    OrderNotFound = 8,
+    OrderInactive = 9,
+    OrderExpired = 10,
+    AmountOutOfBounds = 11,
+    InsufficientLiquidity = 12,
+    InvalidPedersenOpening = 13,
+}
+
+#[derive(Clone)]
+#[contracttype]
+pub struct VerificationKey {
+    pub alpha: Bn254G1Affine,
+    pub beta: Bn254G2Affine,
+    pub gamma: Bn254G2Affine,
+    pub delta: Bn254G2Affine,
+    pub ic: Vec<Bn254G1Affine>,
+}
+
+#[derive(Clone)]
+#[contracttype]
+pub struct Groth16Proof {
+    pub a: Bn254G1Affine,
+    pub b: Bn254G2Affine,
+    pub c: Bn254G1Affine,
+}
+
+#[derive(Clone)]
+#[contracttype]
+pub struct LpOrder {
+    pub order_id: u64,
+    pub lp: Address,
+    pub corridor_id: u64,
+    pub fiat_currency: Symbol,
+    pub min_cents: u64,
+    pub max_cents: u64,
+    pub remaining_usdc: i128,
+    pub expires_at: u64,
+    pub active: bool,
+    pub fills_count: u32,
+}
+
+#[derive(Clone)]
+#[contracttype]
+pub struct ConfidentialBalance {
+    pub commitment: Bn254G1Affine,
+    pub initialized: bool,
+    pub credits_count: u32,
+}
+
+#[derive(Clone)]
+#[contracttype]
+pub enum DataKey {
+    Admin,
+    Token,
+    AuditorPubKey,
+    PedersenG,
+    PedersenH,
+    VerifyingKey,
+    NextOrderId,
+    DkimKey(BytesN<32>, BytesN<32>),
+    Nullifier(BytesN<32>),
+    Order(u64),
+    ConfBalance(Address),
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ConfidentialCreditEvent {
+    pub order_id: u64,
+    pub recipient: Address,
+    pub domain_hash: BytesN<32>,
+    pub nullifier: BytesN<32>,
+    pub commitment: Bn254G1Affine,
+    pub auditor_ciphertext: Bytes,
+}
+
+#[contractevent]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct PublicWithdrawEvent {
+    pub recipient: Address,
+    pub amount_usdc: i128,
+}
+
+#[contract]
+pub struct OrbitRampVault;
+
+#[contractimpl]
+impl OrbitRampVault {
+    /// Initialize the OrbitRamp vault with admin, settlement token (USDC SAC),
+    /// compliance auditor public key, Pedersen generators (G, H), and BN254 Groth16 VK.
+    pub fn initialize(
+        env: Env,
+        admin: Address,
+        token: Address,
+        auditor_pubkey: BytesN<32>,
+        pedersen_g: Bn254G1Affine,
+        pedersen_h: Bn254G1Affine,
+        vk: VerificationKey,
+    ) -> Result<(), OrbitError> {
+        if env.storage().instance().has(&DataKey::Admin) {
+            return Err(OrbitError::AlreadyInitialized);
+        }
+        // Expect 5 public inputs => 6 IC points:
+        // [domain_key_hash_fr, amount_cents_fr, order_id_fr, nullifier_fr, recipient_hash_fr]
+        if vk.ic.len() != 6 {
+            return Err(OrbitError::MalformedVerifyingKey);
+        }
+
+        admin.require_auth();
+        env.storage().instance().set(&DataKey::Admin, &admin);
+        env.storage().instance().set(&DataKey::Token, &token);
+        env.storage().instance().set(&DataKey::AuditorPubKey, &auditor_pubkey);
+        env.storage().instance().set(&DataKey::PedersenG, &pedersen_g);
+        env.storage().instance().set(&DataKey::PedersenH, &pedersen_h);
+        env.storage().instance().set(&DataKey::VerifyingKey, &vk);
+        env.storage().instance().set(&DataKey::NextOrderId, &1u64);
+        Ok(())
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. On-Chain DKIM Registry (OpenZeppelin zk-email compatible trust anchor)
+    // -------------------------------------------------------------------------
+
+    pub fn register_dkim_key(
+        env: Env,
+        domain_hash: BytesN<32>,
+        key_hash: BytesN<32>,
+    ) -> Result<(), OrbitError> {
+        let admin: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Admin)
+            .ok_or(OrbitError::NotInitialized)?;
+        admin.require_auth();
+        env.storage()
+            .persistent()
+            .set(&DataKey::DkimKey(domain_hash, key_hash), &true);
+        Ok(())
+    }
+
+    pub fn revoke_dkim_key(
+        env: Env,
+        domain_hash: BytesN<32>,
+        key_hash: BytesN<32>,
+    ) -> Result<(), OrbitError> {
+        let admin: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Admin)
+            .ok_or(OrbitError::NotInitialized)?;
+        admin.require_auth();
+        env.storage()
+            .persistent()
+            .set(&DataKey::DkimKey(domain_hash, key_hash), &false);
+        Ok(())
+    }
+
+    pub fn is_dkim_key_valid(
+        env: Env,
+        domain_hash: BytesN<32>,
+        key_hash: BytesN<32>,
+    ) -> bool {
+        env.storage()
+            .persistent()
+            .get(&DataKey::DkimKey(domain_hash, key_hash))
+            .unwrap_or(false)
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Pooled LP Corridor Orders + Protocol 30 CAP-0084 Outbound Payouts
+    // -------------------------------------------------------------------------
+
+    pub fn create_order(
+        env: Env,
+        lp: Address,
+        corridor_id: u64,
+        fiat_currency: Symbol,
+        min_cents: u64,
+        max_cents: u64,
+        usdc_liquidity: i128,
+        expires_at: u64,
+    ) -> Result<u64, OrbitError> {
+        lp.require_auth();
+        if min_cents == 0 || max_cents < min_cents || usdc_liquidity <= 0 {
+            return Err(OrbitError::AmountOutOfBounds);
+        }
+        if expires_at <= env.ledger().timestamp() {
+            return Err(OrbitError::OrderExpired);
+        }
+
+        let token_addr: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Token)
+            .ok_or(OrbitError::NotInitialized)?;
+        let token_client = token::Client::new(&env, &token_addr);
+        token_client.transfer(&lp, &env.current_contract_address(), &usdc_liquidity);
+
+        let order_id: u64 = env
+            .storage()
+            .instance()
+            .get(&DataKey::NextOrderId)
+            .unwrap_or(1u64);
+        env.storage()
+            .instance()
+            .set(&DataKey::NextOrderId, &(order_id + 1));
+
+        let order = LpOrder {
+            order_id,
+            lp,
+            corridor_id,
+            fiat_currency,
+            min_cents,
+            max_cents,
+            remaining_usdc: usdc_liquidity,
+            expires_at,
+            active: true,
+            fills_count: 0,
+        };
+        env.storage().persistent().set(&DataKey::Order(order_id), &order);
+        Ok(order_id)
+    }
+
+    pub fn get_order(env: Env, order_id: u64) -> Result<LpOrder, OrbitError> {
+        env.storage()
+            .persistent()
+            .get(&DataKey::Order(order_id))
+            .ok_or(OrbitError::OrderNotFound)
+    }
+
+    /// Reclaim unused LP liquidity via Protocol 30 CAP-0084 MuxedAddress (W-address)
+    /// so institutional/omnibus LPs reconcile corridors with zero memos.
+    pub fn close_order_to_muxed(
+        env: Env,
+        order_id: u64,
+        to_muxed: MuxedAddress,
+    ) -> Result<i128, OrbitError> {
+        let mut order: LpOrder = env
+            .storage()
+            .persistent()
+            .get(&DataKey::Order(order_id))
+            .ok_or(OrbitError::OrderNotFound)?;
+        order.lp.require_auth();
+
+        let refund = order.remaining_usdc;
+        order.remaining_usdc = 0;
+        order.active = false;
+        env.storage().persistent().set(&DataKey::Order(order_id), &order);
+
+        if refund > 0 {
+            let token_addr: Address = env
+                .storage()
+                .instance()
+                .get(&DataKey::Token)
+                .ok_or(OrbitError::NotInitialized)?;
+            let token_client = token::Client::new(&env, &token_addr);
+            token_client.transfer(&env.current_contract_address(), &to_muxed, &refund);
+        }
+        Ok(refund)
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Trustless BN254 Groth16 Claim + Confidential Pedersen Credit
+    // -------------------------------------------------------------------------
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn claim_with_zk_proof(
+        env: Env,
+        order_id: u64,
+        recipient: Address,
+        domain_hash: BytesN<32>,
+        key_hash: BytesN<32>,
+        amount_cents: u64,
+        nullifier: BytesN<32>,
+        proof: Groth16Proof,
+        public_inputs: Vec<Bn254Fr>,
+        blinding_fr: Bn254Fr,
+        auditor_ciphertext: Bytes,
+    ) -> Result<Bn254G1Affine, OrbitError> {
+        // 1. Validate DKIM domain/key trust anchor
+        if !Self::is_dkim_key_valid(env.clone(), domain_hash.clone(), key_hash.clone()) {
+            return Err(OrbitError::UntrustedDkimKey);
+        }
+
+        // 2. Burn replay nullifier permanently
+        if env
+            .storage()
+            .persistent()
+            .get::<_, bool>(&DataKey::Nullifier(nullifier.clone()))
+            .unwrap_or(false)
+        {
+            return Err(OrbitError::NullifierAlreadyUsed);
+        }
+
+        // 3. Validate order status, expiry, bounds, and liquidity
+        let mut order: LpOrder = env
+            .storage()
+            .persistent()
+            .get(&DataKey::Order(order_id))
+            .ok_or(OrbitError::OrderNotFound)?;
+        if !order.active {
+            return Err(OrbitError::OrderInactive);
+        }
+        if env.ledger().timestamp() > order.expires_at {
+            return Err(OrbitError::OrderExpired);
+        }
+        if amount_cents < order.min_cents || amount_cents > order.max_cents {
+            return Err(OrbitError::AmountOutOfBounds);
+        }
+
+        // USDC on Stellar uses 7 decimals: 1 cent ($0.01) = 100_000 stroops (10^5)
+        let usdc_stroops: i128 = (amount_cents as i128) * 100_000i128;
+        if order.remaining_usdc < usdc_stroops {
+            return Err(OrbitError::InsufficientLiquidity);
+        }
+
+        // 4. Verify BN254 Groth16 proof natively via CAP-0074/CAP-0080 host functions
+        let vk: VerificationKey = env
+            .storage()
+            .instance()
+            .get(&DataKey::VerifyingKey)
+            .ok_or(OrbitError::NotInitialized)?;
+        if public_inputs.len() != 5 || vk.ic.len() != 6 {
+            return Err(OrbitError::MalformedVerifyingKey);
+        }
+
+        // Enforce exact binding of amount_cents and order_id inside public inputs:
+        // public_inputs[1] == amount_cents, public_inputs[2] == order_id
+        let expected_amount_fr = Bn254Fr::from_u256(U256::from_u32(&env, amount_cents as u32));
+        let expected_order_fr = Bn254Fr::from_u256(U256::from_u32(&env, order_id as u32));
+        if public_inputs.get(1).unwrap() != expected_amount_fr
+            || public_inputs.get(2).unwrap() != expected_order_fr
+        {
+            return Err(OrbitError::InvalidZkProof);
+        }
+
+        let bn = env.crypto().bn254();
+        let mut vk_x = vk.ic.get(0).unwrap();
+        for (signal, point) in public_inputs.iter().zip(vk.ic.iter().skip(1)) {
+            let term = bn.g1_mul(&point, &signal);
+            vk_x = bn.g1_add(&vk_x, &term);
+        }
+
+        let neg_a = -proof.a;
+        let lhs = soroban_sdk::vec![&env, neg_a, vk.alpha, vk_x, proof.c];
+        let rhs = soroban_sdk::vec![&env, proof.b, vk.beta, vk.gamma, vk.delta];
+        if !bn.pairing_check(lhs, rhs) {
+            return Err(OrbitError::InvalidZkProof);
+        }
+
+        // 5. Commit nullifier & update LP order liquidity
+        env.storage()
+            .persistent()
+            .set(&DataKey::Nullifier(nullifier.clone()), &true);
+        order.remaining_usdc -= usdc_stroops;
+        order.fills_count += 1;
+        env.storage().persistent().set(&DataKey::Order(order_id), &order);
+
+        // 6. Homomorphically update recipient's confidential Pedersen commitment:
+        //    delta_C = amount_cents * G + blinding * H
+        let g: Bn254G1Affine = env.storage().instance().get(&DataKey::PedersenG).unwrap();
+        let h: Bn254G1Affine = env.storage().instance().get(&DataKey::PedersenH).unwrap();
+        let v_g = bn.g1_mul(&g, &expected_amount_fr);
+        let r_h = bn.g1_mul(&h, &blinding_fr);
+        let delta_c = bn.g1_add(&v_g, &r_h);
+
+        let new_conf = match env
+            .storage()
+            .persistent()
+            .get::<_, ConfidentialBalance>(&DataKey::ConfBalance(recipient.clone()))
+        {
+            Some(prev) if prev.initialized => ConfidentialBalance {
+                commitment: bn.g1_add(&prev.commitment, &delta_c),
+                initialized: true,
+                credits_count: prev.credits_count + 1,
+            },
+            _ => ConfidentialBalance {
+                commitment: delta_c,
+                initialized: true,
+                credits_count: 1,
+            },
+        };
+
+        let final_commitment = new_conf.commitment.clone();
+        env.storage()
+            .persistent()
+            .set(&DataKey::ConfBalance(recipient.clone()), &new_conf);
+
+        ConfidentialCreditEvent {
+            order_id,
+            recipient,
+            domain_hash,
+            nullifier,
+            commitment: final_commitment.clone(),
+            auditor_ciphertext,
+        }
+        .publish(&env);
+
+        Ok(final_commitment)
+    }
+
+    pub fn get_confidential_balance(
+        env: Env,
+        account: Address,
+    ) -> Option<ConfidentialBalance> {
+        env.storage()
+            .persistent()
+            .get(&DataKey::ConfBalance(account))
+    }
+
+    pub fn is_nullifier_used(env: Env, nullifier: BytesN<32>) -> bool {
+        env.storage()
+            .persistent()
+            .get(&DataKey::Nullifier(nullifier))
+            .unwrap_or(false)
+    }
+
+    /// Open a user's confidential Pedersen commitment (v * G + r * H == C)
+    /// to withdraw their spendable USDC SAC balance publicly at any time.
+    pub fn withdraw_confidential(
+        env: Env,
+        recipient: Address,
+        total_cents: u64,
+        total_blinding: Bn254Fr,
+    ) -> Result<i128, OrbitError> {
+        recipient.require_auth();
+        let conf: ConfidentialBalance = env
+            .storage()
+            .persistent()
+            .get(&DataKey::ConfBalance(recipient.clone()))
+            .ok_or(OrbitError::InvalidPedersenOpening)?;
+        if !conf.initialized || total_cents == 0 {
+            return Err(OrbitError::InvalidPedersenOpening);
+        }
+
+        let bn = env.crypto().bn254();
+        let g: Bn254G1Affine = env.storage().instance().get(&DataKey::PedersenG).unwrap();
+        let h: Bn254G1Affine = env.storage().instance().get(&DataKey::PedersenH).unwrap();
+        let v_fr = Bn254Fr::from_u256(U256::from_u32(&env, total_cents as u32));
+        let expected_c = bn.g1_add(&bn.g1_mul(&g, &v_fr), &bn.g1_mul(&h, &total_blinding));
+
+        if expected_c != conf.commitment {
+            return Err(OrbitError::InvalidPedersenOpening);
+        }
+
+        // Clear confidential commitment
+        env.storage()
+            .persistent()
+            .remove(&DataKey::ConfBalance(recipient.clone()));
+
+        let usdc_stroops: i128 = (total_cents as i128) * 100_000i128;
+        let token_addr: Address = env
+            .storage()
+            .instance()
+            .get(&DataKey::Token)
+            .ok_or(OrbitError::NotInitialized)?;
+        let token_client = token::Client::new(&env, &token_addr);
+        token_client.transfer(&env.current_contract_address(), &recipient, &usdc_stroops);
+
+        PublicWithdrawEvent {
+            recipient,
+            amount_usdc: usdc_stroops,
+        }
+        .publish(&env);
+
+        Ok(usdc_stroops)
+    }
+}
+
+#[cfg(test)]
+mod test {
+    use super::*;
+    use soroban_sdk::{
+        symbol_short,
+        testutils::{Address as _, Ledger as _},
+        token::{Client as TokenClient, StellarAssetClient},
+        vec,
+    };
+
+    /// Standard BN254 G1 generator (1, 2) in 64-byte big-endian affine encoding
+    fn bn254_g1_gen(env: &Env) -> Bn254G1Affine {
+        let mut bytes = [0u8; 64];
+        bytes[31] = 1;
+        bytes[63] = 2;
+        Bn254G1Affine::from_array(env, &bytes)
+    }
+
+    /// Standard BN254 G2 generator in 128-byte big-endian affine encoding (x_im, x_re, y_im, y_re)
+    fn bn254_g2_gen(env: &Env) -> Bn254G2Affine {
+        let bytes: [u8; 128] = [
+            // x_c1 (imaginary)
+            0x19, 0x8e, 0x93, 0x93, 0x92, 0x0d, 0x48, 0x3a, 0x72, 0x60, 0xbf, 0xb7, 0x31, 0xfb,
+            0x5d, 0x25, 0xf1, 0xaa, 0x49, 0x33, 0x35, 0xa9, 0xe7, 0x12, 0x97, 0xe4, 0x85, 0xb7,
+            0xae, 0xf3, 0x12, 0xc2, // x_c0 (real)
+            0x18, 0x00, 0xde, 0xef, 0x12, 0x1f, 0x1e, 0x76, 0x42, 0x6a, 0x00, 0x66, 0x5e, 0x5c,
+            0x44, 0x79, 0x67, 0x43, 0x22, 0xd4, 0xf7, 0x5e, 0xda, 0xdd, 0x46, 0xde, 0xbd, 0x5c,
+            0xd9, 0x92, 0xf6, 0xed, // y_c1 (imaginary)
+            0x09, 0x06, 0x89, 0xd0, 0x58, 0x5f, 0xf0, 0x75, 0xec, 0x9e, 0x99, 0xad, 0x69, 0x0c,
+            0x33, 0x95, 0xbc, 0x4b, 0x31, 0x33, 0x70, 0xb3, 0x8e, 0xf3, 0x55, 0xac, 0xda, 0xdc,
+            0xd1, 0x22, 0x97, 0x5b, // y_c0 (real)
+            0x12, 0xc8, 0x5e, 0xa5, 0xdb, 0x8c, 0x6d, 0xeb, 0x4a, 0xab, 0x71, 0x80, 0x8d, 0xcb,
+            0x40, 0x8f, 0xe3, 0xd1, 0xe7, 0x69, 0x0c, 0x43, 0xd3, 0x7b, 0x4c, 0xe6, 0xcc, 0x01,
+            0x66, 0xfa, 0x7d, 0xaa,
+        ];
+        Bn254G2Affine::from_array(env, &bytes)
+    }
+
+    /// Helper: construct a mathematically valid BN254 Groth16 VerificationKey + matching Proof
+    /// satisfying e(-A, B) * e(alpha, beta) * e(vk_x, gamma) * e(C, delta) == 1.
+    fn make_valid_vk_and_proof(
+        env: &Env,
+        public_inputs: &Vec<Bn254Fr>,
+    ) -> (VerificationKey, Groth16Proof) {
+        let bn = env.crypto().bn254();
+        let g1 = bn254_g1_gen(env);
+        let g2 = bn254_g2_gen(env);
+
+        // Use G2 generator for beta, gamma, delta (so pairing equation reduces cleanly in G1:
+        // -a + alpha + vk_x + c == 0  =>  c = a - alpha - vk_x)
+        let alpha_s = Bn254Fr::from_u256(U256::from_u32(env, 7));
+        let alpha = bn.g1_mul(&g1, &alpha_s);
+
+        let mut ic = vec![env];
+        for i in 1u32..=6u32 {
+            ic.push_back(bn.g1_mul(&g1, &Bn254Fr::from_u256(U256::from_u32(env, i + 10))));
+        }
+
+        let mut vk_x = ic.get(0).unwrap();
+        for (sig, pt) in public_inputs.iter().zip(ic.iter().skip(1)) {
+            vk_x = bn.g1_add(&vk_x, &bn.g1_mul(&pt, &sig));
+        }
+
+        // Choose A = 1000 * G1 (arbitrary non-zero G1), then C = A - alpha - vk_x
+        // Wait: to avoid negative scalar, pick A = alpha + vk_x + 42*G1, so C = 42*G1!
+        let c_s = Bn254Fr::from_u256(U256::from_u32(env, 42));
+        let c = bn.g1_mul(&g1, &c_s);
+        let a = bn.g1_add(&bn.g1_add(&alpha, &vk_x), &c);
+
+        let vk = VerificationKey {
+            alpha,
+            beta: g2.clone(),
+            gamma: g2.clone(),
+            delta: g2.clone(),
+            ic,
+        };
+        let proof = Groth16Proof { a, b: g2, c };
+        (vk, proof)
+    }
+
+    #[test]
+    fn test_full_orbitramp_zk_claim_confidential_withdraw_and_adversarial_refusals() {
+        let env = Env::default();
+        env.mock_all_auths();
+        env.ledger().set_timestamp(1_735_000_000);
+
+        let admin = Address::generate(&env);
+        let lp = Address::generate(&env);
+        let user = Address::generate(&env);
+
+        // Deploy mock USDC SAC token
+        let token_admin = Address::generate(&env);
+        let token_contract = env.register_stellar_asset_contract_v2(token_admin);
+        let token_addr = token_contract.address();
+        let sac = StellarAssetClient::new(&env, &token_addr);
+        let token = TokenClient::new(&env, &token_addr);
+        sac.mint(&lp, &10_000_000_000i128); // 1,000 USDC
+
+        let contract_id = env.register(OrbitRampVault, ());
+        let client = OrbitRampVaultClient::new(&env, &contract_id);
+
+        let domain_hash = BytesN::from_array(&env, &[0x11; 32]);
+        let key_hash = BytesN::from_array(&env, &[0x22; 32]);
+        let nullifier = BytesN::from_array(&env, &[0x33; 32]);
+        let auditor_pk = BytesN::from_array(&env, &[0x44; 32]);
+
+        let amount_cents = 5000u64; // $50.00
+        let order_id_expected = 1u64;
+
+        let pub_inputs = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 12345)),
+            Bn254Fr::from_u256(U256::from_u32(&env, amount_cents as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, order_id_expected as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 99999)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 77777)),
+        ];
+
+        let (vk, proof) = make_valid_vk_and_proof(&env, &pub_inputs);
+        let g1 = bn254_g1_gen(&env);
+        let h1 = env
+            .crypto()
+            .bn254()
+            .g1_mul(&g1, &Bn254Fr::from_u256(U256::from_u32(&env, 9137)));
+
+        client.initialize(&admin, &token_addr, &auditor_pk, &g1, &h1, &vk);
+        client.register_dkim_key(&domain_hash, &key_hash);
+        assert!(client.is_dkim_key_valid(&domain_hash, &key_hash));
+
+        // LP creates Wise USD corridor order with 500 USDC
+        let order_id = client.create_order(
+            &lp,
+            &101u64,
+            &symbol_short!("USD"),
+            &100u64,
+            &50_000u64,
+            &5_000_000_000i128,
+            &(1_735_000_000 + 86_400),
+        );
+        assert_eq!(order_id, 1);
+
+        let blinding = Bn254Fr::from_u256(U256::from_u32(&env, 54321));
+        let ciphertext = Bytes::from_slice(&env, b"auditor_enc_5000_cents");
+
+        // ADVERSARIAL TEST 1: Tampered amount ($50.01 instead of $50.00) must fail on-chain!
+        let tampered_inputs = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 12345)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 5001u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, order_id as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 99999)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 77777)),
+        ];
+        let tampered_res = client.try_claim_with_zk_proof(
+            &order_id,
+            &user,
+            &domain_hash,
+            &key_hash,
+            &5001u64,
+            &nullifier,
+            &proof,
+            &tampered_inputs,
+            &blinding,
+            &ciphertext,
+        );
+        assert!(tampered_res.is_err());
+
+        // GREEN PATH: Valid BN254 Groth16 proof settles $50.00 into Confidential Pedersen Balance!
+        let commitment = client.claim_with_zk_proof(
+            &order_id,
+            &user,
+            &domain_hash,
+            &key_hash,
+            &amount_cents,
+            &nullifier,
+            &proof,
+            &pub_inputs,
+            &blinding,
+            &ciphertext,
+        );
+        assert!(client.is_nullifier_used(&nullifier));
+        let conf = client.get_confidential_balance(&user).unwrap();
+        assert_eq!(conf.commitment, commitment);
+        assert_eq!(conf.credits_count, 1);
+
+        // ADVERSARIAL TEST 2: Replay attack with same nullifier must fail!
+        let replay_res = client.try_claim_with_zk_proof(
+            &order_id,
+            &user,
+            &domain_hash,
+            &key_hash,
+            &amount_cents,
+            &nullifier,
+            &proof,
+            &pub_inputs,
+            &blinding,
+            &ciphertext,
+        );
+        assert!(replay_res.is_err());
+
+        // ADVERSARIAL TEST 3: Wrong Pedersen opening cannot withdraw!
+        let bad_withdraw = client.try_withdraw_confidential(
+            &user,
+            &5001u64,
+            &blinding,
+        );
+        assert!(bad_withdraw.is_err());
+
+        // GREEN PATH 2: Correct Pedersen opening withdraws exact $50.00 (500_000_000 stroops) USDC!
+        let withdrawn = client.withdraw_confidential(&user, &amount_cents, &blinding);
+        assert_eq!(withdrawn, 500_000_000i128);
+        assert_eq!(token.balance(&user), 500_000_000i128);
+    }
+}
