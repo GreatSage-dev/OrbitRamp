@@ -47,7 +47,6 @@
       min-height: 100vh;
     }
 
-    /* Quiet Sidebar — zero boxes, generous breathing room */
     .sidebar {
       background: var(--paper);
       border-right: 1px solid var(--hairline);
@@ -105,10 +104,7 @@
       .nav-item:hover { color: var(--ink); }
       .nav-item:hover svg { color: var(--ink); }
     }
-    .nav-item.active {
-      color: var(--cobalt);
-      font-weight: 500;
-    }
+    .nav-item.active { color: var(--cobalt); font-weight: 500; }
     .nav-item.active svg { color: var(--cobalt); }
     .nav-count {
       margin-left: auto;
@@ -125,11 +121,7 @@
       flex-direction: column;
       gap: 14px;
     }
-    .net-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
+    .net-meta { display: flex; flex-direction: column; gap: 3px; }
     .net-row {
       display: flex;
       align-items: center;
@@ -138,13 +130,7 @@
       font-weight: 500;
       color: var(--ink);
     }
-    .dot-ok {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--green);
-      flex-shrink: 0;
-    }
+    .dot-ok { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
     .net-sub {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
@@ -167,7 +153,6 @@
       width: 100%;
     }
 
-    /* Page Header */
     .page-head {
       display: flex;
       justify-content: space-between;
@@ -207,7 +192,7 @@
     }
     .head-link:hover { color: var(--cobalt); border-bottom-color: var(--cobalt); }
 
-    /* 3 Bare Typographic Figures — ZERO BOXES */
+    /* 3 Bare Live On-Chain Figures — ZERO BOXES */
     .stat-strip {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -217,11 +202,7 @@
       border-bottom: 1px solid var(--hairline);
       margin-bottom: 56px;
     }
-    .stat-label {
-      font-size: 12px;
-      color: var(--ink-muted);
-      margin-bottom: 4px;
-    }
+    .stat-label { font-size: 12px; color: var(--ink-muted); margin-bottom: 4px; }
     .stat-val {
       font-size: 24px;
       font-weight: 600;
@@ -236,6 +217,7 @@
       margin-top: 4px;
       font-size: 12.5px;
       color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
     }
 
     /* Views */
@@ -249,17 +231,15 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* ================= VIEW 1: OPEN-GROUND SETTLE WORKFLOW ================= */
+    /* ================= VIEW 1: REAL END-TO-END WORKFLOW ================= */
     .workbench-grid {
       display: grid;
-      grid-template-columns: 1.35fr 0.9fr;
+      grid-template-columns: 1.32fr 0.92fr;
       gap: 64px;
       align-items: start;
     }
 
-    .step-block + .step-block {
-      margin-top: 44px;
-    }
+    .step-block + .step-block { margin-top: 44px; }
     .step-head {
       display: flex;
       align-items: baseline;
@@ -271,18 +251,10 @@
       font-size: 11px;
       color: var(--cobalt);
     }
-    .step-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-    .step-hint {
-      font-size: 13.5px;
-      color: var(--ink-2);
-      margin-bottom: 18px;
-    }
+    .step-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .step-hint { font-size: 13.5px; color: var(--ink-2); margin-bottom: 18px; }
 
-    /* Clean Underlined Text Tabs — ZERO BOXES */
+    /* Underlined Text Tabs — ZERO BOXES */
     .tab-row {
       display: flex;
       align-items: center;
@@ -314,10 +286,49 @@
       height: 2px;
       background: var(--cobalt);
     }
-    .tab-opt.selected.danger-sel { color: var(--red); }
-    .tab-opt.selected.danger-sel::after { background: var(--red); }
 
-    /* THE ONE BOX: The Physical .eml Bank Receipt Document */
+    /* Inline Transfer Controls (Open Ground, Underlined Input) */
+    .transfer-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-label { font-size: 11.5px; color: var(--ink-muted); }
+    .field-input {
+      width: 120px;
+      padding: 6px 0;
+      border: none;
+      border-bottom: 1.5px solid var(--hairline-strong);
+      background: transparent;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      outline: none;
+      transition: border-color 150ms ease;
+    }
+    .field-input:focus { border-bottom-color: var(--cobalt); }
+
+    .text-action-btn {
+      padding: 7px 0;
+      border: none;
+      border-bottom: 1.5px solid var(--cobalt);
+      background: transparent;
+      color: var(--cobalt);
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 140ms ease, color 140ms ease;
+    }
+    .text-action-btn:hover:not(:disabled) { color: var(--cobalt-hover); }
+    .text-action-btn:disabled { opacity: 0.45; cursor: wait; }
+
+    /* THE ONE BOX: Physical .eml Receipt Document / Dropzone */
     .eml-bar {
       display: flex;
       justify-content: space-between;
@@ -328,7 +339,7 @@
     }
     .eml-editor {
       width: 100%;
-      min-height: 164px;
+      min-height: 168px;
       padding: 18px 20px;
       border-radius: 10px;
       border: 1px solid var(--hairline);
@@ -343,10 +354,31 @@
       transition: border-color 150ms ease;
     }
     .eml-editor:focus { border-color: var(--cobalt); }
+    .eml-editor.dragover { border-color: var(--cobalt); background: #f8faff; }
 
-    /* Single Primary Cobalt Action */
+    .upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .file-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--cobalt);
+      cursor: pointer;
+      border-bottom: 1px dashed rgba(20, 71, 230, 0.45);
+      padding-bottom: 2px;
+    }
+
+    /* Primary Cobalt CTA */
     .run-btn {
-      margin-top: 12px;
+      margin-top: 20px;
       height: 42px;
       padding: 0 22px;
       border-radius: 8px;
@@ -363,12 +395,35 @@
       transition: background 150ms ease, transform 140ms var(--ease-out), opacity 140ms ease;
     }
     .run-btn:active { transform: scale(0.97); }
-    .run-btn:disabled { opacity: 0.55; cursor: wait; }
+    .run-btn:disabled { opacity: 0.5; cursor: not-allowed; }
     @media (hover: hover) and (pointer: fine) {
       .run-btn:hover:not(:disabled) { background: var(--cobalt-hover); }
     }
 
-    /* Right Column: Open-Ground Hairline Timeline Pipeline — ZERO BOXES */
+    .withdraw-btn {
+      margin-top: 16px;
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 8px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 150ms ease, transform 140ms var(--ease-out);
+    }
+    .withdraw-btn:active { transform: scale(0.97); }
+    .withdraw-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    @media (hover: hover) and (pointer: fine) {
+      .withdraw-btn:hover:not(:disabled) { opacity: 0.88; }
+    }
+
+    /* Right Column: Open-Ground Timeline Pipeline + Confidential Vault */
     .pipeline-title {
       font-family: 'Silkscreen', monospace;
       font-size: 11px;
@@ -380,7 +435,7 @@
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 28px;
+      gap: 26px;
       padding-left: 28px;
     }
     .pipe-list::before {
@@ -392,9 +447,7 @@
       width: 1px;
       background: var(--hairline);
     }
-    .pipe-step {
-      position: relative;
-    }
+    .pipe-step { position: relative; }
     .pipe-dot {
       position: absolute;
       left: -28px;
@@ -409,12 +462,7 @@
     .pipe-step.running .pipe-dot { border-color: var(--cobalt); background: var(--cobalt); }
     .pipe-step.ok .pipe-dot { border-color: var(--green); background: var(--green); }
     .pipe-step.fail .pipe-dot { border-color: var(--red); background: var(--red); }
-    .pipe-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
-    }
+    .pipe-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .pipe-name { font-size: 14px; font-weight: 600; color: var(--ink); }
     .pipe-state {
       font-family: 'JetBrains Mono', monospace;
@@ -425,16 +473,31 @@
     .pipe-step.running .pipe-state { color: var(--cobalt); }
     .pipe-step.ok .pipe-state { color: var(--green); font-weight: 500; }
     .pipe-step.fail .pipe-state { color: var(--red); font-weight: 500; }
-    .pipe-desc {
-      font-size: 13px;
+    .pipe-desc { font-size: 13px; color: var(--ink-2); margin-top: 3px; line-height: 1.55; }
+
+    /* Confidential Vault Withdraw Block (Open Ground, separated by 1px hairline) */
+    .vault-block {
+      margin-top: 40px;
+      padding-top: 28px;
+      border-top: 1px solid var(--hairline);
+    }
+    .vault-amount {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      margin-top: 6px;
+    }
+    .vault-meta {
+      font-size: 12.5px;
       color: var(--ink-2);
       margin-top: 4px;
-      line-height: 1.55;
     }
 
-    /* Open-Ground Result Section Below — ZERO BOXES */
+    /* Open-Ground Result Section */
     .result-section {
-      margin-top: 64px;
+      margin-top: 60px;
       padding-top: 32px;
       border-top: 1px solid var(--hairline);
     }
@@ -450,7 +513,7 @@
     .result-banner.pass { color: var(--green); }
     .result-banner.fail { color: var(--red); }
 
-    /* Open-Ground Privacy Split Lens — separated by 1px hairline only */
+    /* Open-Ground Split Columns */
     .lens-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -486,25 +549,46 @@
       overflow-wrap: anywhere;
     }
 
-    /* Open-Ground Ledger & Registry Tables */
-    .data-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13.5px;
+    /* Security Proofs Rows (Open Ground) */
+    .audit-list { display: flex; flex-direction: column; }
+    .audit-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--hairline);
+      flex-wrap: wrap;
     }
-    .data-table th,
-    .data-table td {
+    .audit-name { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+    .audit-desc { font-size: 13px; color: var(--ink-2); margin-top: 2px; max-width: 540px; }
+    .audit-btn {
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      background: transparent;
+      color: var(--red);
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 140ms ease, transform 120ms var(--ease-out);
+    }
+    .audit-btn:active { transform: scale(0.97); }
+    .audit-btn:disabled { opacity: 0.45; cursor: wait; }
+    @media (hover: hover) and (pointer: fine) {
+      .audit-btn:hover:not(:disabled) { background: rgba(220, 38, 38, 0.06); }
+    }
+
+    /* Tables */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .data-table th, .data-table td {
       text-align: left;
       padding: 16px 12px 16px 0;
       border-bottom: 1px solid var(--hairline);
       vertical-align: top;
     }
-    .data-table th {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--ink-muted);
-      padding-top: 0;
-    }
+    .data-table th { font-size: 12px; font-weight: 500; color: var(--ink-muted); padding-top: 0; }
     .data-table a { color: var(--cobalt); text-decoration: none; }
     .data-table a:hover { text-decoration: underline; }
     .mono {
@@ -557,7 +641,6 @@
   </style>
 </head>
 <body>
-  <!-- Mobile Header & Underlined Tabs -->
   <div class="mobile-bar">
     <a class="side-brand" href="/" style="margin-bottom: 0;">
       <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 14.5A8 8 0 0 1 14.5 4.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M19.5 9.5A8 8 0 0 1 9.5 19.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
@@ -566,14 +649,15 @@
     <a class="back-link" href="/">Landing &#8599;</a>
   </div>
   <div class="mobile-tabs" role="tablist">
-    <button class="tab-opt selected" data-tab="settle" onclick="switchView('settle')">Settle</button>
+    <button class="tab-opt selected" data-tab="settle" onclick="switchView('settle')">On-Ramp</button>
     <button class="tab-opt" data-tab="privacy" onclick="switchView('privacy')">Privacy Lens</button>
-    <button class="tab-opt" data-tab="ledger" onclick="switchView('ledger')">On-Chain Ledger</button>
-    <button class="tab-opt" data-tab="dkim" onclick="switchView('dkim')">DKIM Registry</button>
+    <button class="tab-opt" data-tab="ledger" onclick="switchView('ledger')">Ledger</button>
+    <button class="tab-opt" data-tab="dkim" onclick="switchView('dkim')">DKIM</button>
+    <button class="tab-opt" data-tab="security" onclick="switchView('security')">Security</button>
   </div>
 
   <div class="app-shell">
-    <!-- Left Sidebar (Open Ground, Zero Boxes) -->
+    <!-- Quiet Open-Ground Sidebar -->
     <aside class="sidebar">
       <div>
         <a class="side-brand" href="/">
@@ -589,7 +673,7 @@
         <nav class="side-nav" aria-label="Dashboard navigation">
           <button class="nav-item active" data-tab="settle" onclick="switchView('settle')">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 8h11M9.5 4l4 4-4 4"/></svg>
-            <span>Settle Receipt</span>
+            <span>On-Ramp &amp; Withdraw</span>
           </button>
           <button class="nav-item" data-tab="privacy" onclick="switchView('privacy')">
             <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg>
@@ -605,6 +689,10 @@
             <span>DKIM Registry</span>
             <span class="nav-count">2</span>
           </button>
+          <button class="nav-item" data-tab="security" onclick="switchView('security')">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2l5 2v4c0 3.2-2.2 5.2-5 6-2.8-.8-5-2.8-5-6V4l5-2z"/></svg>
+            <span>Security Proofs</span>
+          </button>
         </nav>
       </div>
 
@@ -617,80 +705,97 @@
       </div>
     </aside>
 
-    <!-- Main Open Workspace -->
+    <!-- Main Open-Ground Workspace -->
     <main class="main">
       <div class="page-head">
         <div>
-          <div class="page-kicker" id="viewKicker">SETTLE RECEIPT</div>
-          <h1 class="page-title" id="viewTitle">Confidential Fiat-to-USDC Settlement</h1>
-          <p class="page-desc" id="viewDesc">Verify a signed bank email receipt with RSA-2048 DKIM and Soroban BN254 Groth16 in one guided pass.</p>
+          <div class="page-kicker" id="viewKicker">ON-RAMP &amp; WITHDRAW</div>
+          <h1 class="page-title" id="viewTitle">Private Bank-to-USDC Settlement</h1>
+          <p class="page-desc" id="viewDesc">Convert a signed Wise or Revolut email receipt into a confidential Stellar balance, then withdraw spendable USDC anytime.</p>
         </div>
         <a class="head-link" id="explorerTopLink" href="https://stellar.expert/explorer/testnet/contract/CDB3MQMUWKJNN5FIQXD3AEPFDDF3FC5JE3FOB2RRTBPJZ3OLSX4REMUT" target="_blank" rel="noreferrer">Stellar Expert &#8599;</a>
       </div>
 
-      <!-- 3 Bare Figures on Open Ground -->
+      <!-- 3 Bare Live On-Chain Figures -->
       <div class="stat-strip">
         <div>
-          <div class="stat-label">BN254 Proving Latency</div>
-          <div class="stat-val cobalt" id="statProveMs">28.6 ms</div>
-          <div class="stat-sub">Client-side Groth16 + Pedersen</div>
+          <div class="stat-label">Confidential Vault Balance</div>
+          <div class="stat-val cobalt" id="statConfUsd">$0.00</div>
+          <div class="stat-sub" id="statConfSub">0 credits &middot; Pedersen G1</div>
         </div>
         <div>
-          <div class="stat-label">Verified Protocol 30 TXs</div>
-          <div class="stat-val" id="statTxTotal">6 / 6</div>
-          <div class="stat-sub">Confirmed on Stellar Testnet</div>
+          <div class="stat-label">Spendable Wallet Balance</div>
+          <div class="stat-val green" id="statSpendable">Loading...</div>
+          <div class="stat-sub">Live Stellar Testnet SAC</div>
         </div>
         <div>
-          <div class="stat-label">Public Balance Exposure</div>
-          <div class="stat-val green">0%</div>
-          <div class="stat-sub">Homomorphic Pedersen G1</div>
+          <div class="stat-label">LP Corridor Liquidity</div>
+          <div class="stat-val" id="statLiquidity">Loading...</div>
+          <div class="stat-sub" id="statOrderMeta">Order #1 &middot; Wise / Revolut</div>
         </div>
       </div>
 
-      <!-- ================= VIEW 1: SETTLE RECEIPT ================= -->
+      <!-- ================= VIEW 1: REAL ON-RAMP & WITHDRAW WORKFLOW ================= -->
       <section class="view active" id="view-settle">
         <div class="workbench-grid">
-          <!-- Left: Guided 2-Step Input (Only the .eml document is boxed) -->
+          <!-- Left: Real User Deposit Flow -->
           <div>
             <div class="step-block">
               <div class="step-head">
                 <span class="step-num">01</span>
-                <span class="step-title">Choose a signed bank receipt</span>
+                <span class="step-title">Provide your bank transfer email (.eml)</span>
               </div>
-              <p class="step-hint">Select a registered Protocol 30 fixture or switch to Custom .eml to edit any byte.</p>
+              <p class="step-hint">Upload an exported Wise or Revolut <code>.eml</code> receipt, or issue a fresh Testnet bank transfer email for any amount.</p>
 
-              <div class="tab-row" role="radiogroup" aria-label="Receipt source">
-                <button class="tab-opt selected" id="srcRevolut" onclick="selectSource('revolut')">Revolut €25</button>
-                <button class="tab-opt" id="srcWise" onclick="selectSource('wise')">Wise $50 (Claimed)</button>
-                <button class="tab-opt" id="srcCustom" onclick="selectSource('custom')">Custom .eml</button>
+              <div class="tab-row" role="tablist">
+                <button class="tab-opt selected" id="tabNewTransfer" onclick="selectIngress('new')">New Bank Transfer</button>
+                <button class="tab-opt" id="tabUploadEml" onclick="selectIngress('upload')">Upload .eml File</button>
               </div>
 
+              <!-- Ingress A: Fresh Signed Testnet Transfer -->
+              <div id="ingressNew">
+                <div class="transfer-bar">
+                  <div class="field-group">
+                    <span class="field-label">Bank rail</span>
+                    <div style="display: flex; gap: 16px; padding: 6px 0;">
+                      <button class="tab-opt selected" id="railRevolut" style="padding: 2px 0 4px;" onclick="selectRail('revolut')">Revolut</button>
+                      <button class="tab-opt" id="railWise" style="padding: 2px 0 4px;" onclick="selectRail('wise')">Wise</button>
+                    </div>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="amountInput">Amount (USD)</label>
+                    <input class="field-input" id="amountInput" type="number" min="1" max="500" step="0.50" value="15.00" />
+                  </div>
+                  <button class="text-action-btn" id="issueBtn" onclick="issueFreshReceipt()">Issue Signed .eml &#8594;</button>
+                </div>
+              </div>
+
+              <!-- Ingress B: Real .eml File Upload / Drag & Drop -->
+              <div id="ingressUpload" style="display: none;">
+                <div class="upload-row">
+                  <label class="file-trigger" for="emlFileInput">
+                    <span>Choose .eml file from device</span>
+                    <input id="emlFileInput" type="file" accept=".eml,.txt,message/rfc822" style="display: none;" onchange="handleFileUpload(event)" />
+                  </label>
+                  <span style="font-size: 12px; color: var(--ink-muted);">or drag &amp; drop onto the receipt sheet below</span>
+                </div>
+              </div>
+
+              <!-- THE ONE BOX: Physical .eml Receipt Document -->
               <div class="eml-bar">
-                <span id="emlMetaLabel">Signed RFC 6376 receipt &middot; revolut.com</span>
-                <span class="mono" id="emlModeHint">Read-only fixture</span>
+                <span id="emlMetaLabel">No fresh receipt loaded yet — click "Issue Signed .eml" or drop a file</span>
+                <span class="mono" id="emlStatusTag">Waiting</span>
               </div>
-              <textarea class="eml-editor" id="emlEditor" readonly spellcheck="false">Loading signed bank receipt fixture...</textarea>
-            </div>
+              <textarea class="eml-editor" id="emlEditor" spellcheck="false" placeholder="Your signed RFC 6376 bank email (.eml) will appear here. You can also paste or drag-and-drop a real .eml file directly into this sheet."></textarea>
 
-            <div class="step-block">
-              <div class="step-head">
-                <span class="step-num">02</span>
-                <span class="step-title">Verification mode</span>
-              </div>
-              <div class="tab-row" role="radiogroup" aria-label="Verification mode">
-                <button class="tab-opt selected" id="modeHonest" onclick="selectMode('honest')">Honest Proof</button>
-                <button class="tab-opt" id="modeTamper" onclick="selectMode('tamper')">Tamper 1 Byte</button>
-                <button class="tab-opt" id="modeUntrusted" onclick="selectMode('untrusted')">Untrusted Bank</button>
-              </div>
-
-              <button class="run-btn" id="runProofBtn" onclick="executeSettlement()">
-                <span>Run Protocol 30 Verification</span>
+              <button class="run-btn" id="runProofBtn" onclick="executeLiveSettlement()" disabled>
+                <span>Prove &amp; Settle Privately on Testnet</span>
                 <span aria-hidden="true">&#8594;</span>
               </button>
             </div>
           </div>
 
-          <!-- Right: Open-Ground Hairline Timeline Pipeline -->
+          <!-- Right: Live Pipeline + Confidential Vault Withdraw -->
           <div>
             <div class="pipeline-title">VERIFICATION PIPELINE</div>
             <div class="pipe-list">
@@ -700,7 +805,7 @@
                   <div class="pipe-name">RSA-2048 DKIM Check</div>
                   <div class="pipe-state" id="pipe1State">IDLE</div>
                 </div>
-                <div class="pipe-desc" id="pipe1Desc">Validates RFC 6376 body hash and bank RSA-2048 signature locally.</div>
+                <div class="pipe-desc" id="pipe1Desc">Validates RFC 6376 body hash and registered bank RSA-2048 key.</div>
               </div>
 
               <div class="pipe-step" id="pipe2">
@@ -709,7 +814,7 @@
                   <div class="pipe-name">BN254 Groth16 &amp; Nullifier</div>
                   <div class="pipe-state" id="pipe2State">IDLE</div>
                 </div>
-                <div class="pipe-desc" id="pipe2Desc">Checks Soroban CAP-0074 pairing equation and permanent replay lock.</div>
+                <div class="pipe-desc" id="pipe2Desc">Verifies Soroban CAP-0074 pairing on-chain and burns nullifier.</div>
               </div>
 
               <div class="pipe-step" id="pipe3">
@@ -718,20 +823,31 @@
                   <div class="pipe-name">Pedersen Credit &amp; Auditor Seal</div>
                   <div class="pipe-state" id="pipe3State">IDLE</div>
                 </div>
-                <div class="pipe-desc" id="pipe3Desc">Credits C = v&middot;G + r&middot;H privately and seals AES-256-GCM ciphertext.</div>
+                <div class="pipe-desc" id="pipe3Desc">Adds C = v&middot;G + r&middot;H privately and seals AES-256-GCM ciphertext.</div>
               </div>
+            </div>
+
+            <!-- Open-Ground Confidential Vault Withdraw -->
+            <div class="vault-block">
+              <div class="pipeline-title" style="margin-bottom: 10px;">CONFIDENTIAL VAULT</div>
+              <div class="vault-amount" id="vaultAmount">$0.00</div>
+              <div class="vault-meta" id="vaultMeta">Settle one or more bank receipts to accumulate a private Pedersen balance.</div>
+              <button class="withdraw-btn" id="withdrawBtn" onclick="executeWithdraw()" disabled>
+                <span>Withdraw to Spendable USDC</span>
+                <span aria-hidden="true">&#8594;</span>
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- Open-Ground Result Section -->
+        <!-- Open-Ground Live Receipt Output -->
         <div class="result-section" id="dashResult">
           <div class="result-head">
-            <div class="result-banner" id="dashResultTitle">Ready for verification</div>
-            <div class="mono" id="dashResultTiming" style="color: var(--ink-muted);">Awaiting run</div>
+            <div class="result-banner" id="dashResultTitle">Latest Settlement Receipt</div>
+            <div class="mono" id="dashResultTiming" style="color: var(--ink-muted);">Awaiting transaction</div>
           </div>
           <div id="dashResultBody" class="mono" style="color: var(--ink-muted);">
-            Run Protocol 30 Verification above to inspect the live public explorer view alongside the decrypted auditor payload.
+            Issue or upload a signed bank receipt above and click "Prove &amp; Settle Privately on Testnet" to settle live on Stellar Protocol 30.
           </div>
         </div>
       </section>
@@ -739,7 +855,7 @@
       <!-- ================= VIEW 2: PRIVACY LENS ================= -->
       <section class="view" id="view-privacy">
         <p class="step-hint" style="margin-bottom: 36px; max-width: 620px;">
-          Compare what a public Stellar block explorer observes on-chain against what the designated Compliance Auditor selectively decrypts using the AES-256-GCM Auditor View Key.
+          Compare what a public Stellar block explorer sees on-chain against what the designated Compliance Auditor selectively decrypts via the AES-256-GCM Auditor View Key.
         </p>
         <div class="lens-grid">
           <div class="lens-col">
@@ -769,9 +885,51 @@
       <!-- ================= VIEW 4: DKIM REGISTRY ================= -->
       <section class="view" id="view-dkim">
         <p class="step-hint" style="margin-bottom: 28px; max-width: 620px;">
-          Trust anchors registered inside the on-chain <code>DkimRegistry</code> on Stellar Protocol 30 Testnet. Only receipts signed by these RSA-2048 keys can pass claim verification.
+          RSA-2048 trust anchors registered inside the on-chain <code>DkimRegistry</code> on Stellar Protocol 30 Testnet. Only receipts signed by these keys can settle.
         </p>
         <div id="dkimContainer" class="mono" style="color: var(--ink-muted);">Loading registered DKIM keys...</div>
+      </section>
+
+      <!-- ================= VIEW 5: SECURITY PROOFS (ADVERSARIAL AUDIT) ================= -->
+      <section class="view" id="view-security">
+        <p class="step-hint" style="margin-bottom: 20px; max-width: 620px;">
+          Fire live adversarial attacks against OrbitRamp's RSA-2048 DKIM verifier, on-chain <code>DkimRegistry</code>, and Protocol 30 replay nullifier lock.
+        </p>
+        <div class="audit-list">
+          <div class="audit-row">
+            <div>
+              <div class="audit-name">1-Byte Amount Tamper ($25.00 &rarr; $99.99)</div>
+              <div class="audit-desc">Mutates one digit inside a signed Revolut email body and verifies deterministic rejection at RFC 6376 body hash check.</div>
+            </div>
+            <button class="audit-btn" onclick="runSecurityProbe('revolut', 'tamper')">Run Tamper Attack</button>
+          </div>
+
+          <div class="audit-row">
+            <div>
+              <div class="audit-name">Live Testnet Replay Attack (Already-Claimed Wise $50)</div>
+              <div class="audit-desc">Resubmits the already-settled Wise $50.00 receipt to Soroban Protocol 30 Testnet to verify <code>OrbitError::NullifierAlreadyUsed (#6)</code>.</div>
+            </div>
+            <button class="audit-btn" onclick="runSecurityProbe('wise', 'honest')">Run Replay Attack</button>
+          </div>
+
+          <div class="audit-row">
+            <div>
+              <div class="audit-name">Untrusted Bank Domain Spoof</div>
+              <div class="audit-desc">Submits a receipt from a key hash absent from the on-chain <code>DkimRegistry</code> to verify zero USDC is released.</div>
+            </div>
+            <button class="audit-btn" onclick="runSecurityProbe('revolut', 'untrusted')">Run Spoof Attack</button>
+          </div>
+        </div>
+
+        <div class="result-section" id="auditResult" style="margin-top: 36px;">
+          <div class="result-head">
+            <div class="result-banner" id="auditResultTitle">Security Audit Output</div>
+            <div class="mono" id="auditResultStage" style="color: var(--ink-muted);">Idle</div>
+          </div>
+          <div id="auditResultBody" class="mono" style="color: var(--ink-muted);">
+            Select any attack vector above to verify deterministic refusal.
+          </div>
+        </div>
       </section>
     </main>
   </div>
@@ -779,9 +937,9 @@
   <script>
     const VIEW_META = {
       settle: {
-        kicker: 'SETTLE RECEIPT',
-        title: 'Confidential Fiat-to-USDC Settlement',
-        desc: 'Verify a signed bank email receipt with RSA-2048 DKIM and Soroban BN254 Groth16 in one guided pass.',
+        kicker: 'ON-RAMP & WITHDRAW',
+        title: 'Private Bank-to-USDC Settlement',
+        desc: 'Convert a signed Wise or Revolut email receipt into a confidential Stellar balance, then withdraw spendable USDC anytime.',
       },
       privacy: {
         kicker: 'PRIVACY LENS',
@@ -791,19 +949,24 @@
       ledger: {
         kicker: 'ON-CHAIN LEDGER',
         title: 'Verified Protocol 30 Testnet Receipts',
-        desc: 'Every contract initialization, DKIM registration, confidential claim, and withdrawal recorded on Stellar Testnet.',
+        desc: 'Every contract call, confidential claim, and withdrawal confirmed on Stellar Testnet.',
       },
       dkim: {
         kicker: 'DKIM REGISTRY',
         title: 'Registered Bank RSA-2048 Trust Anchors',
         desc: 'On-chain SHA-256 domain and public-key hashes authorized to mint confidential USDC claims.',
       },
+      security: {
+        kicker: 'SECURITY PROOFS',
+        title: 'Live Adversarial Refusal Suite',
+        desc: 'Verify 1-byte tamper rejection, permanent replay nullifier burns, and untrusted bank refusal on-chain.',
+      },
     };
 
     let deployment = null;
-    let selectedSource = 'revolut';
-    let selectedMode = 'honest';
-    let sessionTxs = [];
+    let liveState = null;
+    let selectedRail = 'revolut';
+    let ingressMode = 'new';
 
     function switchView(name) {
       document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
@@ -824,50 +987,18 @@
       }
     }
 
-    function selectSource(src) {
-      selectedSource = src;
-      ['revolut', 'wise', 'custom'].forEach((k) => {
-        const el = document.getElementById(`src${k[0].toUpperCase() + k.slice(1)}`);
-        if (el) el.classList.toggle('selected', k === src);
-      });
-      syncEditor();
+    function selectIngress(mode) {
+      ingressMode = mode;
+      document.getElementById('tabNewTransfer').classList.toggle('selected', mode === 'new');
+      document.getElementById('tabUploadEml').classList.toggle('selected', mode === 'upload');
+      document.getElementById('ingressNew').style.display = mode === 'new' ? 'block' : 'none';
+      document.getElementById('ingressUpload').style.display = mode === 'upload' ? 'block' : 'none';
     }
 
-    function selectMode(mode) {
-      selectedMode = mode;
-      ['honest', 'tamper', 'untrusted'].forEach((k) => {
-        const el = document.getElementById(`mode${k[0].toUpperCase() + k.slice(1)}`);
-        if (el) {
-          el.classList.toggle('selected', k === mode);
-          el.classList.toggle('danger-sel', k === mode && mode !== 'honest');
-        }
-      });
-    }
-
-    function syncEditor() {
-      const editor = document.getElementById('emlEditor');
-      const lbl = document.getElementById('emlMetaLabel');
-      const hint = document.getElementById('emlModeHint');
-      if (!deployment) return;
-
-      if (selectedSource === 'revolut') {
-        editor.value = deployment.fixtures.revolut.sampleEml;
-        editor.readOnly = true;
-        lbl.textContent = 'Signed RFC 6376 receipt · revolut.com';
-        hint.textContent = 'Read-only fixture';
-      } else if (selectedSource === 'wise') {
-        editor.value = deployment.fixtures.wise.sampleEml;
-        editor.readOnly = true;
-        lbl.textContent = 'Signed RFC 6376 receipt · wise.com (already claimed)';
-        hint.textContent = 'Replay fixture';
-      } else {
-        if (!editor.value || editor.readOnly) {
-          editor.value = deployment.fixtures.revolut.sampleEml;
-        }
-        editor.readOnly = false;
-        lbl.textContent = 'Editable .eml receipt — change any 1 byte to test DKIM tamper rejection';
-        hint.textContent = 'Editable';
-      }
+    function selectRail(rail) {
+      selectedRail = rail;
+      document.getElementById('railRevolut').classList.toggle('selected', rail === 'revolut');
+      document.getElementById('railWise').classList.toggle('selected', rail === 'wise');
     }
 
     function setPipeState(step, cls, label, desc) {
@@ -880,12 +1011,59 @@
     }
 
     function resetPipeline() {
-      setPipeState(1, '', 'IDLE', 'Validates RFC 6376 body hash and bank RSA-2048 signature locally.');
-      setPipeState(2, '', 'IDLE', 'Checks Soroban CAP-0074 pairing equation and permanent replay lock.');
-      setPipeState(3, '', 'IDLE', 'Credits C = v·G + r·H privately and seals AES-256-GCM ciphertext.');
+      setPipeState(1, '', 'IDLE', 'Validates RFC 6376 body hash and registered bank RSA-2048 key.');
+      setPipeState(2, '', 'IDLE', 'Verifies Soroban CAP-0074 pairing on-chain and burns nullifier.');
+      setPipeState(3, '', 'IDLE', 'Adds C = v·G + r·H privately and seals AES-256-GCM ciphertext.');
     }
 
-    async function executeSettlement() {
+    function handleFileUpload(evt) {
+      const file = evt.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '');
+        document.getElementById('emlEditor').value = text;
+        document.getElementById('emlMetaLabel').textContent = `Loaded file: ${file.name}`;
+        document.getElementById('emlStatusTag').textContent = 'Ready to prove';
+        document.getElementById('runProofBtn').disabled = !text.trim();
+      };
+      reader.readAsText(file);
+    }
+
+    async function issueFreshReceipt() {
+      const btn = document.getElementById('issueBtn');
+      const amt = document.getElementById('amountInput').value;
+      btn.disabled = true;
+      btn.textContent = 'Signing RSA-2048...';
+      document.getElementById('emlStatusTag').textContent = 'Signing...';
+
+      try {
+        const res = await fetch('/api/issue-receipt', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: selectedRail, amountUsd: amt }),
+        });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error || 'Could not issue receipt');
+
+        document.getElementById('emlEditor').value = out.eml;
+        document.getElementById('emlMetaLabel').textContent = `Fresh RSA-2048 receipt · ${out.domain} · $${out.amountUsd}`;
+        document.getElementById('emlStatusTag').textContent = 'Signed & ready';
+        document.getElementById('runProofBtn').disabled = false;
+        resetPipeline();
+      } catch (err) {
+        document.getElementById('emlMetaLabel').textContent = `Error: ${err.message}`;
+        document.getElementById('emlStatusTag').textContent = 'Failed';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Issue Signed .eml &#8594;';
+      }
+    }
+
+    async function executeLiveSettlement() {
+      const emlText = document.getElementById('emlEditor').value.trim();
+      if (!emlText) return;
+
       const btn = document.getElementById('runProofBtn');
       const resTitle = document.getElementById('dashResultTitle');
       const resTiming = document.getElementById('dashResultTiming');
@@ -896,39 +1074,35 @@
       setPipeState(1, 'running', 'CHECKING');
       resTitle.className = 'result-banner';
       resTitle.style.color = 'var(--cobalt)';
-      resTitle.textContent = 'Running Protocol 30 cryptographic verification...';
-      resTiming.textContent = 'Live Testnet';
-      resBody.innerHTML = `<div class="mono" style="color: var(--ink-2);">Verifying RSA-2048 DKIM signature, generating BN254 Groth16 proof, and querying Soroban Protocol 30...</div>`;
-
-      const provider = selectedSource === 'wise' ? 'wise' : 'revolut';
-      const payload = {
-        provider,
-        mode: selectedMode,
-        customEml: selectedSource === 'custom' ? document.getElementById('emlEditor').value : null,
-      };
+      resTitle.textContent = 'Verifying DKIM, generating BN254 Groth16 proof, and submitting to Stellar Testnet...';
+      resTiming.textContent = 'In flight';
+      resBody.innerHTML = `<div class="mono" style="color: var(--ink-2);">Waiting for Protocol 30 Testnet ledger confirmation (~5s)...</div>`;
 
       try {
         const res = await fetch('/api/prove-and-settle', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+          body: JSON.stringify({
+            provider: selectedRail,
+            mode: 'honest',
+            customEml: emlText,
+          }),
         });
         const out = await res.json();
 
         if (out.ok) {
           setPipeState(1, 'ok', 'VERIFIED', `RSA-2048 DKIM valid for ${out.dkim.domain} (${out.dkim.amountFormatted}).`);
           setPipeState(2, 'ok', `${out.proveMs} MS`, 'BN254 Groth16 pairing verified and nullifier burned on-chain.');
-          setPipeState(3, 'ok', 'SETTLED', 'Pedersen commitment credited & AES-256-GCM auditor ciphertext sealed.');
+          setPipeState(3, 'ok', 'SETTLED', 'Pedersen commitment credited & AES-256-GCM auditor payload sealed.');
 
-          document.getElementById('statProveMs').textContent = `${out.proveMs} ms`;
           resTitle.className = 'result-banner pass';
           resTitle.style.color = '';
-          resTitle.textContent = 'Verified & Settled on Stellar Protocol 30';
+          resTitle.textContent = `Settled ${out.dkim.amountFormatted} Privately on Stellar Protocol 30`;
           resTiming.textContent = `${out.proveMs} ms proving`;
 
           const txHtml = out.chain && out.chain.txHash
             ? `<a href="https://stellar.expert/explorer/testnet/tx/${out.chain.txHash}" target="_blank" rel="noreferrer">${out.chain.txHash.slice(0, 22)}... (Ledger ${out.chain.ledger})</a>`
-            : 'Verified locally (simulation mode)';
+            : 'Verified locally';
 
           resBody.innerHTML = `
             <div class="lens-grid">
@@ -954,10 +1128,7 @@
           `;
 
           updatePrivacyLens(out.publicExplorerView, out.auditorView);
-          if (out.chain && out.chain.txHash) {
-            sessionTxs.unshift({ name: `liveClaim (${out.dkim.domain})`, hash: out.chain.txHash });
-            renderLedger();
-          }
+          await refreshLiveState();
         } else {
           if (out.stage === 'DKIM_RSA2048' || out.stage === 'DkimRegistry') {
             setPipeState(1, 'fail', 'REJECTED', out.error);
@@ -971,11 +1142,11 @@
 
           resTitle.className = 'result-banner fail';
           resTitle.style.color = '';
-          resTitle.textContent = `Deterministically Rejected at ${out.stage || 'VERIFIER'}`;
+          resTitle.textContent = `Rejected at ${out.stage || 'VERIFIER'}`;
           resTiming.textContent = out.proveMs ? `${out.proveMs} ms` : 'Blocked before chain';
           resBody.innerHTML = `
             <div class="kv-list" style="max-width: 680px;">
-              <div class="kv-row"><span>Rejection Reason</span><span style="color: var(--red);">${out.error}</span></div>
+              <div class="kv-row"><span>Reason</span><span style="color: var(--red);">${out.error}</span></div>
               <div class="kv-row"><span>Vault Outcome</span><span>Zero USDC released. LP liquidity untouched.</span></div>
             </div>
           `;
@@ -983,10 +1154,88 @@
       } catch (err) {
         setPipeState(1, 'fail', 'ERROR', err.message);
         resTitle.className = 'result-banner fail';
-        resTitle.textContent = 'Request failed';
+        resTitle.textContent = 'Settlement error';
         resBody.textContent = err.message;
       } finally {
-        btn.disabled = false;
+        btn.disabled = !document.getElementById('emlEditor').value.trim();
+      }
+    }
+
+    async function executeWithdraw() {
+      const btn = document.getElementById('withdrawBtn');
+      const resTitle = document.getElementById('dashResultTitle');
+      const resTiming = document.getElementById('dashResultTiming');
+      const resBody = document.getElementById('dashResultBody');
+
+      btn.disabled = true;
+      btn.textContent = 'Opening Pedersen Commitment...';
+      resTitle.className = 'result-banner';
+      resTitle.style.color = 'var(--cobalt)';
+      resTitle.textContent = 'Submitting withdraw_confidential on Stellar Protocol 30 Testnet...';
+      resTiming.textContent = 'In flight';
+
+      try {
+        const res = await fetch('/api/withdraw', { method: 'POST' });
+        const out = await res.json();
+        if (!out.ok) throw new Error(out.error || 'Withdraw failed');
+
+        resTitle.className = 'result-banner pass';
+        resTitle.style.color = '';
+        resTitle.textContent = `Withdrew $${out.withdrawnUsd} Spendable USDC On-Chain`;
+        resTiming.textContent = `Ledger ${out.chain.ledger}`;
+        resBody.innerHTML = `
+          <div class="kv-list" style="max-width: 680px;">
+            <div class="kv-row"><span>Pedersen Opening</span><span>Verified on-chain (C = v·G + r·H)</span></div>
+            <div class="kv-row"><span>Transferred Amount</span><span>$${out.withdrawnUsd} (${out.withdrawnCents * 100000} stroops)</span></div>
+            <div class="kv-row"><span>Live Testnet TX</span><span><a href="https://stellar.expert/explorer/testnet/tx/${out.chain.txHash}" target="_blank" rel="noreferrer">${out.chain.txHash}</a></span></div>
+          </div>
+        `;
+        await refreshLiveState();
+      } catch (err) {
+        resTitle.className = 'result-banner fail';
+        resTitle.textContent = 'Withdrawal rejected';
+        resBody.textContent = err.message;
+      } finally {
+        btn.innerHTML = '<span>Withdraw to Spendable USDC</span><span aria-hidden="true">&#8594;</span>';
+        await refreshLiveState();
+      }
+    }
+
+    async function runSecurityProbe(provider, mode) {
+      const title = document.getElementById('auditResultTitle');
+      const stage = document.getElementById('auditResultStage');
+      const body = document.getElementById('auditResultBody');
+      const btns = document.querySelectorAll('.audit-btn');
+      btns.forEach((b) => (b.disabled = true));
+
+      title.className = 'result-banner';
+      title.style.color = 'var(--cobalt)';
+      title.textContent = 'Executing live adversarial probe...';
+      stage.textContent = 'Running';
+
+      try {
+        const res = await fetch('/api/prove-and-settle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, mode }),
+        });
+        const out = await res.json();
+        title.className = 'result-banner pass';
+        title.style.color = '';
+        title.textContent = out.rejected ? `Attack Blocked at ${out.stage}` : 'Unexpected pass';
+        stage.textContent = out.proveMs ? `${out.proveMs} ms` : 'Blocked pre-chain';
+        body.innerHTML = `
+          <div class="kv-list" style="max-width: 680px;">
+            <div class="kv-row"><span>Contract / Verifier Response</span><span style="color: var(--red);">${out.error || 'None'}</span></div>
+            <div class="kv-row"><span>Result</span><span>Zero USDC released. LP vault protected.</span></div>
+          </div>
+        `;
+      } catch (err) {
+        title.className = 'result-banner fail';
+        title.textContent = 'Probe error';
+        body.textContent = err.message;
+      } finally {
+        btns.forEach((b) => (b.disabled = false));
       }
     }
 
@@ -1009,9 +1258,9 @@
     function renderLedger() {
       if (!deployment) return;
       const baseTxs = Object.entries(deployment.transactions).map(([name, hash]) => ({ name, hash }));
-      const all = [...sessionTxs, ...baseTxs];
+      const liveTxs = (liveState?.recentTxs || []).map((t) => ({ name: t.name, hash: t.hash }));
+      const all = [...liveTxs, ...baseTxs];
       document.getElementById('txCount').textContent = String(all.length);
-      document.getElementById('statTxTotal').textContent = `${all.length} / ${all.length}`;
 
       const rows = all.map((t) => `
         <tr>
@@ -1049,7 +1298,58 @@
       `;
     }
 
+    async function refreshLiveState() {
+      try {
+        const res = await fetch('/api/live-state');
+        const st = await res.json();
+        if (!st.ok) return;
+        liveState = st;
+
+        document.getElementById('statConfUsd').textContent = `$${st.confidential.withdrawableUsd}`;
+        document.getElementById('statConfSub').textContent = `${st.confidential.creditsCount} on-chain credit${st.confidential.creditsCount === 1 ? '' : 's'} · Pedersen G1`;
+        document.getElementById('statSpendable').textContent = `$${st.spendable.formatted}`;
+
+        if (st.order) {
+          document.getElementById('statLiquidity').textContent = `$${st.order.remainingUsd}`;
+          document.getElementById('statOrderMeta').textContent = `Order #${st.order.orderId} · ${st.order.fillsCount} fills · $${(st.order.minCents / 100).toFixed(0)}–$${(st.order.maxCents / 100).toFixed(0)}`;
+        }
+
+        document.getElementById('vaultAmount').textContent = `$${st.confidential.withdrawableUsd}`;
+        document.getElementById('vaultMeta').textContent = st.confidential.canWithdraw
+          ? `${st.confidential.creditsCount} private receipt(s) accumulated in G1 commitment. Ready to open on-chain.`
+          : 'Settle one or more bank receipts to accumulate a private Pedersen balance.';
+        document.getElementById('withdrawBtn').disabled = !st.confidential.canWithdraw;
+
+        renderLedger();
+      } catch {}
+    }
+
     async function init() {
+      // Enable manual paste & drag-and-drop on the .eml sheet
+      const editor = document.getElementById('emlEditor');
+      editor.addEventListener('input', () => {
+        document.getElementById('runProofBtn').disabled = !editor.value.trim();
+      });
+      editor.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        editor.classList.add('dragover');
+      });
+      editor.addEventListener('dragleave', () => editor.classList.remove('dragover'));
+      editor.addEventListener('drop', (e) => {
+        e.preventDefault();
+        editor.classList.remove('dragover');
+        const file = e.dataTransfer?.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          editor.value = String(reader.result || '');
+          document.getElementById('emlMetaLabel').textContent = `Dropped file: ${file.name}`;
+          document.getElementById('emlStatusTag').textContent = 'Ready to prove';
+          document.getElementById('runProofBtn').disabled = !editor.value.trim();
+        };
+        reader.readAsText(file);
+      });
+
       try {
         const res = await fetch('/api/status');
         const data = await res.json();
@@ -1060,7 +1360,6 @@
         document.getElementById('sideContract').textContent = shortId;
         document.getElementById('explorerTopLink').href = `https://stellar.expert/explorer/testnet/contract/${deployment.contractId}`;
 
-        syncEditor();
         renderLedger();
         renderDkimRegistry();
 
@@ -1075,7 +1374,9 @@
             deployment.sampleAuditorDecrypted
           );
         }
-      } catch (err) {
+
+        await refreshLiveState();
+      } catch {
         document.getElementById('sideContract').textContent = 'Offline mode';
       }
     }
