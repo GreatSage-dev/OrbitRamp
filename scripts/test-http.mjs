@@ -3,6 +3,13 @@ import { spawn } from 'node:child_process';
 
 const PORT = 3091;
 const BASE = `http://127.0.0.1:${PORT}`;
+let passed = 0;
+
+async function test(name, fn) {
+  await fn();
+  passed++;
+  console.log(`  [PASS] ${name}`);
+}
 
 async function waitForServer(retries = 25) {
   for (let i = 0; i < retries; i++) {
@@ -16,7 +23,7 @@ async function waitForServer(retries = 25) {
 }
 
 async function main() {
-  console.log('=== OrbitRamp HTTP /judge Integration Test ===');
+  console.log('=== OrbitRamp HTTP /judge & API Boundary Integration Suite ===');
   const child = spawn('node', ['apps/web/server.mjs'], {
     env: { ...process.env, PORT: String(PORT) },
     stdio: 'pipe',
@@ -25,58 +32,188 @@ async function main() {
   try {
     await waitForServer();
 
-    // 1. GET /judge returns HTML
-    const page = await fetch(`${BASE}/judge`);
-    assert.equal(page.status, 200);
-    const html = await page.text();
-    assert.ok(html.includes('OrbitRamp'), '/judge must render OrbitRamp UI');
-    console.log('[PASS] GET /judge -> 200 OK');
-
-    // 2. GET /api/status returns live deployment metadata
-    const statusRes = await fetch(`${BASE}/api/status`);
-    assert.equal(statusRes.status, 200);
-    const statusJson = await statusRes.json();
-    assert.equal(statusJson.ok, true);
-    assert.ok(statusJson.deployment?.contractId?.startsWith('C'));
-    console.log(`[PASS] GET /api/status -> contractId=${statusJson.deployment.contractId}`);
-
-    // 3. POST /api/prove-and-settle (tamper mode) must deterministically reject
-    const tamperRes = await fetch(`${BASE}/api/prove-and-settle`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ provider: 'revolut', mode: 'tamper' }),
+    await test('1. GET / serves static index.html (200 OK)', async () => {
+      const r = await fetch(`${BASE}/`);
+      assert.equal(r.status, 200);
+      const html = await r.text();
+      assert.ok(html.includes('OrbitRamp'));
     });
-    assert.equal(tamperRes.status, 200);
-    const tamperJson = await tamperRes.json();
-    assert.equal(tamperJson.ok, false);
-    assert.equal(tamperJson.rejected, true);
-    console.log(`[PASS] POST /api/prove-and-settle (tamper) -> rejected (${tamperJson.stage})`);
 
-    // 4. POST /api/prove-and-settle (untrusted mode) must deterministically reject
-    const untrustedRes = await fetch(`${BASE}/api/prove-and-settle`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ provider: 'revolut', mode: 'untrusted' }),
+    await test('2. GET /judge renders OrbitRamp workbench (200 OK)', async () => {
+      const r = await fetch(`${BASE}/judge`);
+      assert.equal(r.status, 200);
+      const html = await r.text();
+      assert.ok(html.includes('OrbitRamp'));
+      assert.ok(html.includes('/api/prove-and-settle'));
     });
-    assert.equal(untrustedRes.status, 200);
-    const untrustedJson = await untrustedRes.json();
-    assert.equal(untrustedJson.ok, false);
-    assert.equal(untrustedJson.rejected, true);
-    console.log(`[PASS] POST /api/prove-and-settle (untrusted) -> rejected (${untrustedJson.stage})`);
 
-    // 5. POST /api/prove-and-settle (replay already-claimed Wise $50 receipt on live Testnet!)
-    const replayRes = await fetch(`${BASE}/api/prove-and-settle`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ provider: 'wise', mode: 'honest' }),
+    await test('3. GET /api/status returns valid Protocol 30 deployment schema', async () => {
+      const t0 = performance.now();
+      const r = await fetch(`${BASE}/api/status`);
+      const ms = performance.now() - t0;
+      assert.equal(r.status, 200);
+      assert.ok(ms < 500, `Expected /api/status < 500ms, got ${ms.toFixed(1)}ms`);
+      const j = await r.json();
+      assert.equal(j.ok, true);
+      assert.ok(j.deployment?.contractId?.startsWith('C'));
+      assert.ok(j.deployment?.transactions?.zkClaimConfidential);
+      assert.ok(j.deployment?.fixtures?.wise?.sampleEml);
+      assert.ok(j.deployment?.fixtures?.revolut?.sampleEml);
     });
-    assert.equal(replayRes.status, 200);
-    const replayJson = await replayRes.json();
-    assert.equal(replayJson.ok, false);
-    assert.equal(replayJson.rejected, true);
-    console.log(`[PASS] POST /api/prove-and-settle (live Testnet replay) -> rejected (${replayJson.stage})`);
 
-    console.log('=== ALL 5 HTTP INTEGRATION TESTS PASSED (exit 0) ===');
+    await test('4. CORS header is set on API responses', async () => {
+      const r = await fetch(`${BASE}/api/status`);
+      assert.ok(r.headers.get('access-control-allow-origin'));
+    });
+
+    await test('5. Security: GET /api/status and /judge never leak Stellar secret keys (S...)', async () => {
+      const statusText = await (await fetch(`${BASE}/api/status`)).text();
+      const judgeText = await (await fetch(`${BASE}/judge`)).text();
+      const secretRe = /\bS[A-Z2-7]{55}\b/;
+      assert.equal(secretRe.test(statusText), false, 'Secret key leaked in /api/status!');
+      assert.equal(secretRe.test(judgeText), false, 'Secret key leaked in /judge!');
+    });
+
+    await test('6. GET /api/does-not-exist returns 404', async () => {
+      const r = await fetch(`${BASE}/api/does-not-exist`);
+      assert.equal(r.status, 404);
+    });
+
+    await test('7. POST /api/prove-and-settle with malformed JSON returns 400', async () => {
+      const r = await fetch(`${BASE}/api/prove-and-settle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{invalid-json',
+      });
+      assert.equal(r.status, 400);
+    });
+
+    await test('8. POST /api/prove-and-settle (Revolut tamper) rejects at DKIM_RSA2048', async () => {
+      const r = await fetch(`${BASE}/api/prove-and-settle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: 'revolut', mode: 'tamper' }),
+      });
+      assert.equal(r.status, 200);
+      const j = await r.json();
+      assert.equal(j.ok, false);
+      assert.equal(j.rejected, true);
+      assert.equal(j.stage, 'DKIM_RSA2048');
+    });
+
+    await test('9. POST /api/prove-and-settle (Wise tamper) rejects at DKIM_RSA2048', async () => {
+      const r = await fetch(`${BASE}/api/prove-and-settle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: 'wise', mode: 'tamper' }),
+      });
+      assert.equal(r.status, 200);
+      const j = await r.json();
+      assert.equal(j.ok, false);
+      assert.equal(j.rejected, true);
+      assert.equal(j.stage, 'DKIM_RSA2048');
+    });
+
+    await test('10. POST /api/prove-and-settle (Revolut untrusted) rejects at DkimRegistry', async () => {
+      const r = await fetch(`${BASE}/api/prove-and-settle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: 'revolut', mode: 'untrusted' }),
+      });
+      assert.equal(r.status, 200);
+      const j = await r.json();
+      assert.equal(j.ok, false);
+      assert.equal(j.rejected, true);
+      assert.equal(j.stage, 'DkimRegistry');
+    });
+
+    await test('11. POST /api/prove-and-settle (Wise untrusted) rejects at DkimRegistry', async () => {
+      const r = await fetch(`${BASE}/api/prove-and-settle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: 'wise', mode: 'untrusted' }),
+      });
+      assert.equal(r.status, 200);
+      const j = await r.json();
+      assert.equal(j.ok, false);
+      assert.equal(j.rejected, true);
+      assert.equal(j.stage, 'DkimRegistry');
+    });
+
+    await test('12. POST /api/prove-and-settle with custom malformed .eml (no separator) rejects cleanly', async () => {
+      const r = await fetch(`${BASE}/api/prove-and-settle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: 'revolut', customEml: 'Just garbage text' }),
+      });
+      assert.equal(r.status, 200);
+      const j = await r.json();
+      assert.equal(j.ok, false);
+      assert.equal(j.rejected, true);
+      assert.equal(j.stage, 'DKIM_RSA2048');
+    });
+
+    await test('13. POST /api/prove-and-settle with custom unsigned .eml rejects cleanly', async () => {
+      const r = await fetch(`${BASE}/api/prove-and-settle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          provider: 'revolut',
+          customEml: 'From: fake@evil.com\r\nSubject: Fake\r\n\r\nAmount: $999.00 USD',
+        }),
+      });
+      assert.equal(r.status, 200);
+      const j = await r.json();
+      assert.equal(j.ok, false);
+      assert.equal(j.rejected, true);
+      assert.equal(j.stage, 'DKIM_RSA2048');
+    });
+
+    await test('14. POST /api/prove-and-settle with custom forged DKIM signature rejects cleanly', async () => {
+      const status = await (await fetch(`${BASE}/api/status`)).json();
+      const forged = status.deployment.fixtures.revolut.sampleEml.replace(
+        /b=([A-Za-z0-9+/=]{12})/,
+        'b=AAAAAAAAAAAA'
+      );
+      const r = await fetch(`${BASE}/api/prove-and-settle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: 'revolut', customEml: forged }),
+      });
+      assert.equal(r.status, 200);
+      const j = await r.json();
+      assert.equal(j.ok, false);
+      assert.equal(j.rejected, true);
+    });
+
+    await test('15. POST /api/prove-and-settle (live Testnet Wise replay) rejects with NullifierAlreadyUsed (#6)', async () => {
+      const r = await fetch(`${BASE}/api/prove-and-settle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: 'wise', mode: 'honest' }),
+      });
+      assert.equal(r.status, 200);
+      const j = await r.json();
+      assert.equal(j.ok, false);
+      assert.equal(j.rejected, true);
+      assert.equal(j.stage, 'Soroban_OnChain_Verification');
+      assert.match(String(j.error), /Contract, #6|Nullifier/i);
+    });
+
+    await test('16. Error response includes proveMs timing and nullifierHex without leaking secrets', async () => {
+      const r = await fetch(`${BASE}/api/prove-and-settle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: 'wise', mode: 'honest' }),
+      });
+      const text = await r.text();
+      assert.equal(/\bS[A-Z2-7]{55}\b/.test(text), false);
+      const j = JSON.parse(text);
+      assert.equal(typeof j.proveMs, 'number');
+      assert.equal(j.nullifierHex.length, 64);
+    });
+
+    console.log(`\n=== ALL ${passed} HTTP INTEGRATION TESTS PASSED (exit 0) ===`);
   } finally {
     child.kill();
   }

@@ -17,10 +17,14 @@ Then open **`http://localhost:3030/judge`** (no wallet extension and no XLM need
 
 ## Verification Commands
 ```bash
-npm run verify         # Smoke crypto + live Protocol 30 Testnet Horizon TX checks + secret scan
-npm run test:contract  # 9 Soroban Rust unit & adversarial tests (cargo test)
-npm run test:http      # 5 live /judge HTTP + Testnet replay integration tests
+npm test               # Full 7-suite pyramid (103 checks: contract + crypto + http + perf + e2e + lint + live verify)
+npm run test:contract  # 24 Soroban Rust unit, auth, adversarial & property/conservation tests (cargo test)
+npm run test:crypto    # 35 RFC 6376 DKIM, BN254 pairing soundness, Pedersen fuzz & AES-GCM tests
+npm run test:http      # 16 live /judge HTTP API, boundary, security & Testnet replay integration tests
+npm run test:perf      # 6 prover latency, DKIM/GCM throughput, memory & concurrent load stress tests
+npm run test:e2e       # 8 frontend DOM, inline JS syntax, artifact & honesty E2E checks
 npm run check:words    # Plain-English zero-slop linter on README.md
+npm run verify         # Smoke crypto + live Protocol 30 Testnet Horizon TX checks + secret scan
 ```
 
 ## Hard Invariants (Zero-Mock Mandate)

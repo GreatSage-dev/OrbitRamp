@@ -43,7 +43,7 @@ pub struct Groth16Proof {
     pub c: Bn254G1Affine,
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 #[contracttype]
 pub struct LpOrder {
     pub order_id: u64,
@@ -1099,5 +1099,585 @@ mod test {
             &Bytes::from_slice(&env, b"ct"),
         );
         assert_eq!(res, Err(Ok(OrbitError::InvalidZkProof)));
+    }
+
+    #[test]
+    fn test_create_order_validation_bounds_and_expiry() {
+        let (_env, client, _, lp, _, _, _, _) = setup_env();
+        let future = 1_735_000_000 + 3600;
+
+        // min_cents == 0
+        assert_eq!(
+            client.try_create_order(&lp, &1u64, &symbol_short!("USD"), &0u64, &1000u64, &100_000_000i128, &future),
+            Err(Ok(OrbitError::AmountOutOfBounds))
+        );
+        // max_cents < min_cents
+        assert_eq!(
+            client.try_create_order(&lp, &1u64, &symbol_short!("USD"), &2000u64, &1000u64, &100_000_000i128, &future),
+            Err(Ok(OrbitError::AmountOutOfBounds))
+        );
+        // zero liquidity
+        assert_eq!(
+            client.try_create_order(&lp, &1u64, &symbol_short!("USD"), &100u64, &1000u64, &0i128, &future),
+            Err(Ok(OrbitError::AmountOutOfBounds))
+        );
+        // negative liquidity
+        assert_eq!(
+            client.try_create_order(&lp, &1u64, &symbol_short!("USD"), &100u64, &1000u64, &-50i128, &future),
+            Err(Ok(OrbitError::AmountOutOfBounds))
+        );
+        // expires_at <= now
+        assert_eq!(
+            client.try_create_order(&lp, &1u64, &symbol_short!("USD"), &100u64, &1000u64, &100_000_000i128, &1_735_000_000),
+            Err(Ok(OrbitError::OrderExpired))
+        );
+    }
+
+    #[test]
+    fn test_order_not_found_on_get_claim_and_close() {
+        let (env, client, _, lp, user, _, _, _) = setup_env();
+        let d = BytesN::from_array(&env, &[0xB1; 32]);
+        let k = BytesN::from_array(&env, &[0xB2; 32]);
+        client.register_dkim_key(&d, &k);
+
+        assert_eq!(client.try_get_order(&999u64), Err(Ok(OrbitError::OrderNotFound)));
+        let muxed = MuxedAddress::from(lp.clone());
+        assert_eq!(
+            client.try_close_order_to_muxed(&999u64, &muxed),
+            Err(Ok(OrbitError::OrderNotFound))
+        );
+
+        let pub_in = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 1000)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 999)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 3)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 4)),
+        ];
+        let (_, proof) = make_valid_vk_and_proof(&env, &pub_in);
+        let res = client.try_claim_with_zk_proof(
+            &999u64,
+            &user,
+            &d,
+            &k,
+            &1000u64,
+            &BytesN::from_array(&env, &[0xB3; 32]),
+            &proof,
+            &pub_in,
+            &Bn254Fr::from_u256(U256::from_u32(&env, 5)),
+            &Bytes::from_slice(&env, b"ct"),
+        );
+        assert_eq!(res, Err(Ok(OrbitError::OrderNotFound)));
+    }
+
+    #[test]
+    fn test_multiple_orders_auto_increment_and_isolation() {
+        let (env, client, _, lp, user, _, _, _) = setup_env();
+        let d = BytesN::from_array(&env, &[0xC1; 32]);
+        let k = BytesN::from_array(&env, &[0xC2; 32]);
+        client.register_dkim_key(&d, &k);
+        let exp = 1_735_000_000 + 3600;
+
+        let oid1 = client.create_order(&lp, &1u64, &symbol_short!("USD"), &100u64, &50_000u64, &1_000_000_000i128, &exp);
+        let oid2 = client.create_order(&lp, &2u64, &symbol_short!("EUR"), &100u64, &50_000u64, &2_000_000_000i128, &exp);
+        let oid3 = client.create_order(&lp, &3u64, &symbol_short!("GBP"), &100u64, &50_000u64, &3_000_000_000i128, &exp);
+        assert_eq!((oid1, oid2, oid3), (1, 2, 3));
+
+        // Claim $20 from order 2 only
+        let pub_in = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 2000)),
+            Bn254Fr::from_u256(U256::from_u32(&env, oid2 as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 7)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 8)),
+        ];
+        let (_, proof) = make_valid_vk_and_proof(&env, &pub_in);
+        client.claim_with_zk_proof(
+            &oid2,
+            &user,
+            &d,
+            &k,
+            &2000u64,
+            &BytesN::from_array(&env, &[0xC3; 32]),
+            &proof,
+            &pub_in,
+            &Bn254Fr::from_u256(U256::from_u32(&env, 55)),
+            &Bytes::from_slice(&env, b"ct"),
+        );
+
+        assert_eq!(client.get_order(&oid1).remaining_usdc, 1_000_000_000i128);
+        assert_eq!(client.get_order(&oid1).fills_count, 0);
+        assert_eq!(client.get_order(&oid2).remaining_usdc, 1_800_000_000i128);
+        assert_eq!(client.get_order(&oid2).fills_count, 1);
+        assert_eq!(client.get_order(&oid3).remaining_usdc, 3_000_000_000i128);
+    }
+
+    #[test]
+    fn test_dkim_key_reregistration_after_revocation() {
+        let (env, client, _, _, _, _, _, _) = setup_env();
+        let d = BytesN::from_array(&env, &[0xD1; 32]);
+        let k = BytesN::from_array(&env, &[0xD2; 32]);
+
+        assert!(!client.is_dkim_key_valid(&d, &k));
+        client.register_dkim_key(&d, &k);
+        assert!(client.is_dkim_key_valid(&d, &k));
+        client.revoke_dkim_key(&d, &k);
+        assert!(!client.is_dkim_key_valid(&d, &k));
+        client.register_dkim_key(&d, &k);
+        assert!(client.is_dkim_key_valid(&d, &k));
+    }
+
+    #[test]
+    fn test_uninitialized_contract_rejects_calls() {
+        let env = Env::default();
+        env.mock_all_auths();
+        env.ledger().set_timestamp(1_735_000_000);
+        let lp = Address::generate(&env);
+        let contract_id = env.register(OrbitRampVault, ());
+        let client = OrbitRampVaultClient::new(&env, &contract_id);
+
+        let d = BytesN::from_array(&env, &[1u8; 32]);
+        let k = BytesN::from_array(&env, &[2u8; 32]);
+        assert_eq!(client.try_register_dkim_key(&d, &k), Err(Ok(OrbitError::NotInitialized)));
+        assert_eq!(client.try_revoke_dkim_key(&d, &k), Err(Ok(OrbitError::NotInitialized)));
+        assert_eq!(
+            client.try_create_order(&lp, &1u64, &symbol_short!("USD"), &100u64, &500u64, &100_000_000i128, &(1_735_000_000 + 60)),
+            Err(Ok(OrbitError::NotInitialized))
+        );
+    }
+
+    #[test]
+    fn test_double_close_order_returns_zero_and_stays_inactive() {
+        let (_env, client, _, lp, _, _, token, _) = setup_env();
+        let bal_before = token.balance(&lp);
+        let oid = client.create_order(
+            &lp,
+            &1u64,
+            &symbol_short!("USD"),
+            &100u64,
+            &10_000u64,
+            &500_000_000i128,
+            &(1_735_000_000 + 3600),
+        );
+        let muxed = MuxedAddress::from(lp.clone());
+        let first = client.close_order_to_muxed(&oid, &muxed);
+        let second = client.close_order_to_muxed(&oid, &muxed);
+        assert_eq!(first, 500_000_000i128);
+        assert_eq!(second, 0i128);
+        assert!(!client.get_order(&oid).active);
+        assert_eq!(token.balance(&lp), bal_before);
+    }
+
+    #[test]
+    fn test_corrupted_groth16_proof_points_a_and_c_rejected() {
+        let (env, client, _, lp, user, _, _, _) = setup_env();
+        let d = BytesN::from_array(&env, &[0xE1; 32]);
+        let k = BytesN::from_array(&env, &[0xE2; 32]);
+        client.register_dkim_key(&d, &k);
+        let oid = client.create_order(&lp, &1u64, &symbol_short!("USD"), &100u64, &50_000u64, &1_000_000_000i128, &(1_735_000_000 + 3600));
+
+        let pub_in = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 1000)),
+            Bn254Fr::from_u256(U256::from_u32(&env, oid as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 3)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 4)),
+        ];
+        let (_, proof) = make_valid_vk_and_proof(&env, &pub_in);
+        let g1 = bn254_g1_gen(&env);
+
+        // Mutate proof.a -> A + G1
+        let bad_a = Groth16Proof {
+            a: env.crypto().bn254().g1_add(&proof.a, &g1),
+            b: proof.b.clone(),
+            c: proof.c.clone(),
+        };
+        assert_eq!(
+            client.try_claim_with_zk_proof(
+                &oid, &user, &d, &k, &1000u64, &BytesN::from_array(&env, &[0xE3; 32]),
+                &bad_a, &pub_in, &Bn254Fr::from_u256(U256::from_u32(&env, 5)), &Bytes::from_slice(&env, b"ct")
+            ),
+            Err(Ok(OrbitError::InvalidZkProof))
+        );
+
+        // Mutate proof.c -> C + G1
+        let bad_c = Groth16Proof {
+            a: proof.a.clone(),
+            b: proof.b.clone(),
+            c: env.crypto().bn254().g1_add(&proof.c, &g1),
+        };
+        assert_eq!(
+            client.try_claim_with_zk_proof(
+                &oid, &user, &d, &k, &1000u64, &BytesN::from_array(&env, &[0xE4; 32]),
+                &bad_c, &pub_in, &Bn254Fr::from_u256(U256::from_u32(&env, 5)), &Bytes::from_slice(&env, b"ct")
+            ),
+            Err(Ok(OrbitError::InvalidZkProof))
+        );
+    }
+
+    #[test]
+    fn test_wrong_public_inputs_length_rejected() {
+        let (env, client, _, lp, user, _, _, _) = setup_env();
+        let d = BytesN::from_array(&env, &[0xF1; 32]);
+        let k = BytesN::from_array(&env, &[0xF2; 32]);
+        client.register_dkim_key(&d, &k);
+        let oid = client.create_order(&lp, &1u64, &symbol_short!("USD"), &100u64, &50_000u64, &1_000_000_000i128, &(1_735_000_000 + 3600));
+
+        let valid_pub = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 1000)),
+            Bn254Fr::from_u256(U256::from_u32(&env, oid as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 3)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 4)),
+        ];
+        let (_, proof) = make_valid_vk_and_proof(&env, &valid_pub);
+        let short_pub = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 1000)),
+        ];
+        assert_eq!(
+            client.try_claim_with_zk_proof(
+                &oid, &user, &d, &k, &1000u64, &BytesN::from_array(&env, &[0xF3; 32]),
+                &proof, &short_pub, &Bn254Fr::from_u256(U256::from_u32(&env, 5)), &Bytes::from_slice(&env, b"ct")
+            ),
+            Err(Ok(OrbitError::MalformedVerifyingKey))
+        );
+    }
+
+    #[test]
+    fn test_amount_above_max_cents_rejected() {
+        let (env, client, _, lp, user, _, _, _) = setup_env();
+        let d = BytesN::from_array(&env, &[0x14; 32]);
+        let k = BytesN::from_array(&env, &[0x15; 32]);
+        client.register_dkim_key(&d, &k);
+        let oid = client.create_order(&lp, &1u64, &symbol_short!("USD"), &100u64, &2000u64, &5_000_000_000i128, &(1_735_000_000 + 3600));
+
+        let pub_in = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 2001)),
+            Bn254Fr::from_u256(U256::from_u32(&env, oid as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 3)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 4)),
+        ];
+        let (_, proof) = make_valid_vk_and_proof(&env, &pub_in);
+        assert_eq!(
+            client.try_claim_with_zk_proof(
+                &oid, &user, &d, &k, &2001u64, &BytesN::from_array(&env, &[0x16; 32]),
+                &proof, &pub_in, &Bn254Fr::from_u256(U256::from_u32(&env, 5)), &Bytes::from_slice(&env, b"ct")
+            ),
+            Err(Ok(OrbitError::AmountOutOfBounds))
+        );
+    }
+
+    #[test]
+    fn test_withdraw_without_balance_zero_amount_wrong_blinding_and_double_withdraw() {
+        let (env, client, _, lp, user, _, _, _) = setup_env();
+        let other = Address::generate(&env);
+        let d = BytesN::from_array(&env, &[0x24; 32]);
+        let k = BytesN::from_array(&env, &[0x25; 32]);
+        client.register_dkim_key(&d, &k);
+        let oid = client.create_order(&lp, &1u64, &symbol_short!("USD"), &100u64, &50_000u64, &1_000_000_000i128, &(1_735_000_000 + 3600));
+
+        // Unfunded user
+        assert_eq!(
+            client.try_withdraw_confidential(&other, &1000u64, &Bn254Fr::from_u256(U256::from_u32(&env, 1))),
+            Err(Ok(OrbitError::InvalidPedersenOpening))
+        );
+
+        let pub_in = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 1500)),
+            Bn254Fr::from_u256(U256::from_u32(&env, oid as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 3)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 4)),
+        ];
+        let (_, proof) = make_valid_vk_and_proof(&env, &pub_in);
+        client.claim_with_zk_proof(
+            &oid, &user, &d, &k, &1500u64, &BytesN::from_array(&env, &[0x26; 32]),
+            &proof, &pub_in, &Bn254Fr::from_u256(U256::from_u32(&env, 888)), &Bytes::from_slice(&env, b"ct")
+        );
+
+        // Zero amount rejected
+        assert_eq!(
+            client.try_withdraw_confidential(&user, &0u64, &Bn254Fr::from_u256(U256::from_u32(&env, 888))),
+            Err(Ok(OrbitError::InvalidPedersenOpening))
+        );
+        // Wrong blinding rejected
+        assert_eq!(
+            client.try_withdraw_confidential(&user, &1500u64, &Bn254Fr::from_u256(U256::from_u32(&env, 889))),
+            Err(Ok(OrbitError::InvalidPedersenOpening))
+        );
+        // Valid withdraw succeeds once
+        assert_eq!(
+            client.withdraw_confidential(&user, &1500u64, &Bn254Fr::from_u256(U256::from_u32(&env, 888))),
+            150_000_000i128
+        );
+        // Second withdraw rejected (balance cleared)
+        assert_eq!(
+            client.try_withdraw_confidential(&user, &1500u64, &Bn254Fr::from_u256(U256::from_u32(&env, 888))),
+            Err(Ok(OrbitError::InvalidPedersenOpening))
+        );
+    }
+
+    #[test]
+    fn test_cross_user_isolation_and_multi_user_claims() {
+        let (env, client, _, lp, user_a, _, token, _) = setup_env();
+        let user_b = Address::generate(&env);
+        let d = BytesN::from_array(&env, &[0x34; 32]);
+        let k = BytesN::from_array(&env, &[0x35; 32]);
+        client.register_dkim_key(&d, &k);
+        let oid = client.create_order(&lp, &1u64, &symbol_short!("USD"), &100u64, &50_000u64, &2_000_000_000i128, &(1_735_000_000 + 3600));
+
+        // User A claims $12.00 (blinding 101)
+        let pub_a = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 1200)),
+            Bn254Fr::from_u256(U256::from_u32(&env, oid as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 10)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 11)),
+        ];
+        let (_, proof_a) = make_valid_vk_and_proof(&env, &pub_a);
+        client.claim_with_zk_proof(
+            &oid, &user_a, &d, &k, &1200u64, &BytesN::from_array(&env, &[0x36; 32]),
+            &proof_a, &pub_a, &Bn254Fr::from_u256(U256::from_u32(&env, 101)), &Bytes::from_slice(&env, b"a")
+        );
+
+        // User B claims $33.00 (blinding 202)
+        let pub_b = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 3300)),
+            Bn254Fr::from_u256(U256::from_u32(&env, oid as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 20)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 21)),
+        ];
+        let (_, proof_b) = make_valid_vk_and_proof(&env, &pub_b);
+        client.claim_with_zk_proof(
+            &oid, &user_b, &d, &k, &3300u64, &BytesN::from_array(&env, &[0x37; 32]),
+            &proof_b, &pub_b, &Bn254Fr::from_u256(U256::from_u32(&env, 202)), &Bytes::from_slice(&env, b"b")
+        );
+
+        // User B cannot open User A's opening
+        assert_eq!(
+            client.try_withdraw_confidential(&user_b, &1200u64, &Bn254Fr::from_u256(U256::from_u32(&env, 101))),
+            Err(Ok(OrbitError::InvalidPedersenOpening))
+        );
+        // Both withdraw their exact independent amounts
+        client.withdraw_confidential(&user_a, &1200u64, &Bn254Fr::from_u256(U256::from_u32(&env, 101)));
+        client.withdraw_confidential(&user_b, &3300u64, &Bn254Fr::from_u256(U256::from_u32(&env, 202)));
+        assert_eq!(token.balance(&user_a), 120_000_000i128);
+        assert_eq!(token.balance(&user_b), 330_000_000i128);
+    }
+
+    #[test]
+    fn test_claim_at_exact_boundary_min_max_and_expiry_timestamp() {
+        let (env, client, _, lp, user, _, _, _) = setup_env();
+        let d = BytesN::from_array(&env, &[0x44; 32]);
+        let k = BytesN::from_array(&env, &[0x45; 32]);
+        client.register_dkim_key(&d, &k);
+        let exp = 1_735_000_500u64;
+        let oid = client.create_order(&lp, &1u64, &symbol_short!("USD"), &500u64, &2500u64, &1_000_000_000i128, &exp);
+
+        // Exact expiry timestamp is allowed (expires_at == now)
+        env.ledger().set_timestamp(exp);
+
+        // Exact min_cents = 500
+        let pub_min = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 500)),
+            Bn254Fr::from_u256(U256::from_u32(&env, oid as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 3)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 4)),
+        ];
+        let (_, proof_min) = make_valid_vk_and_proof(&env, &pub_min);
+        client.claim_with_zk_proof(
+            &oid, &user, &d, &k, &500u64, &BytesN::from_array(&env, &[0x46; 32]),
+            &proof_min, &pub_min, &Bn254Fr::from_u256(U256::from_u32(&env, 1)), &Bytes::from_slice(&env, b"m")
+        );
+
+        // Exact max_cents = 2500
+        let pub_max = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 2500)),
+            Bn254Fr::from_u256(U256::from_u32(&env, oid as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 5)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 6)),
+        ];
+        let (_, proof_max) = make_valid_vk_and_proof(&env, &pub_max);
+        client.claim_with_zk_proof(
+            &oid, &user, &d, &k, &2500u64, &BytesN::from_array(&env, &[0x47; 32]),
+            &proof_max, &pub_max, &Bn254Fr::from_u256(U256::from_u32(&env, 2)), &Bytes::from_slice(&env, b"M")
+        );
+
+        // 1 second past expiry fails
+        env.ledger().set_timestamp(exp + 1);
+        let pub_late = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 500)),
+            Bn254Fr::from_u256(U256::from_u32(&env, oid as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 7)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 8)),
+        ];
+        let (_, proof_late) = make_valid_vk_and_proof(&env, &pub_late);
+        assert_eq!(
+            client.try_claim_with_zk_proof(
+                &oid, &user, &d, &k, &500u64, &BytesN::from_array(&env, &[0x48; 32]),
+                &proof_late, &pub_late, &Bn254Fr::from_u256(U256::from_u32(&env, 3)), &Bytes::from_slice(&env, b"L")
+            ),
+            Err(Ok(OrbitError::OrderExpired))
+        );
+    }
+
+    #[test]
+    fn test_auth_required_for_admin_lp_and_withdraw() {
+        let (env, client, admin, lp, user, _, _, _) = setup_env();
+        let d = BytesN::from_array(&env, &[0x54; 32]);
+        let k = BytesN::from_array(&env, &[0x55; 32]);
+
+        client.register_dkim_key(&d, &k);
+        assert_eq!(env.auths()[0].0, admin);
+
+        let oid = client.create_order(&lp, &1u64, &symbol_short!("USD"), &100u64, &50_000u64, &1_000_000_000i128, &(1_735_000_000 + 3600));
+        assert_eq!(env.auths()[0].0, lp);
+
+        let pub_in = vec![
+            &env,
+            Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 1000)),
+            Bn254Fr::from_u256(U256::from_u32(&env, oid as u32)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 3)),
+            Bn254Fr::from_u256(U256::from_u32(&env, 4)),
+        ];
+        let (_, proof) = make_valid_vk_and_proof(&env, &pub_in);
+        client.claim_with_zk_proof(
+            &oid, &user, &d, &k, &1000u64, &BytesN::from_array(&env, &[0x56; 32]),
+            &proof, &pub_in, &Bn254Fr::from_u256(U256::from_u32(&env, 77)), &Bytes::from_slice(&env, b"ct")
+        );
+
+        client.withdraw_confidential(&user, &1000u64, &Bn254Fr::from_u256(U256::from_u32(&env, 77)));
+        assert_eq!(env.auths()[0].0, user);
+
+        let muxed = MuxedAddress::from(lp.clone());
+        client.close_order_to_muxed(&oid, &muxed);
+        assert_eq!(env.auths()[0].0, lp);
+    }
+
+    #[test]
+    fn test_property_10_receipts_homomorphic_conservation_invariant() {
+        let (env, client, _, lp, user, _, token, _) = setup_env();
+        let d = BytesN::from_array(&env, &[0x64; 32]);
+        let k = BytesN::from_array(&env, &[0x65; 32]);
+        client.register_dkim_key(&d, &k);
+
+        let initial_liq: i128 = 10_000_000_000; // $1,000.00
+        let oid = client.create_order(&lp, &1u64, &symbol_short!("USD"), &100u64, &50_000u64, &initial_liq, &(1_735_000_000 + 3600));
+
+        let amounts: [u64; 10] = [100, 250, 775, 1234, 2500, 3141, 4200, 5000, 8888, 12345];
+        let mut total_cents: u64 = 0;
+        let mut total_blinding: u32 = 0;
+
+        for (i, &amt) in amounts.iter().enumerate() {
+            let blind = ((i as u32) + 1) * 97 + 13;
+            let mut nul = [0u8; 32];
+            nul[0] = 0xAA;
+            nul[31] = i as u8;
+            let pub_in = vec![
+                &env,
+                Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+                Bn254Fr::from_u256(U256::from_u32(&env, amt as u32)),
+                Bn254Fr::from_u256(U256::from_u32(&env, oid as u32)),
+                Bn254Fr::from_u256(U256::from_u32(&env, (i as u32) + 100)),
+                Bn254Fr::from_u256(U256::from_u32(&env, 42)),
+            ];
+            let (_, proof) = make_valid_vk_and_proof(&env, &pub_in);
+            client.claim_with_zk_proof(
+                &oid,
+                &user,
+                &d,
+                &k,
+                &amt,
+                &BytesN::from_array(&env, &nul),
+                &proof,
+                &pub_in,
+                &Bn254Fr::from_u256(U256::from_u32(&env, blind)),
+                &Bytes::from_slice(&env, b"fuzz"),
+            );
+            total_cents += amt;
+            total_blinding += blind;
+        }
+
+        let order = client.get_order(&oid);
+        assert_eq!(order.fills_count, 10);
+        assert_eq!(order.remaining_usdc, initial_liq - (total_cents as i128) * 100_000i128);
+
+        let conf = client.get_confidential_balance(&user).unwrap();
+        assert_eq!(conf.credits_count, 10);
+
+        let withdrawn = client.withdraw_confidential(
+            &user,
+            &total_cents,
+            &Bn254Fr::from_u256(U256::from_u32(&env, total_blinding)),
+        );
+        assert_eq!(withdrawn, (total_cents as i128) * 100_000i128);
+        assert_eq!(token.balance(&user), withdrawn);
+    }
+
+    #[test]
+    fn test_property_partial_fill_then_muxed_reclaim_exact_remainder() {
+        let (env, client, _, lp, user, _, token, _) = setup_env();
+        let d = BytesN::from_array(&env, &[0x74; 32]);
+        let k = BytesN::from_array(&env, &[0x75; 32]);
+        client.register_dkim_key(&d, &k);
+
+        let lp_start = token.balance(&lp);
+        let liq: i128 = 1_000_000_000; // $100.00
+        let oid = client.create_order(&lp, &1u64, &symbol_short!("USD"), &100u64, &50_000u64, &liq, &(1_735_000_000 + 3600));
+
+        // Claim $17.25 + $32.75 = $50.00
+        for (idx, (amt, blind)) in [(1725u64, 31u32), (3275u64, 69u32)].iter().enumerate() {
+            let mut nul = [0xBB; 32];
+            nul[0] = idx as u8;
+            let pub_in = vec![
+                &env,
+                Bn254Fr::from_u256(U256::from_u32(&env, 1)),
+                Bn254Fr::from_u256(U256::from_u32(&env, *amt as u32)),
+                Bn254Fr::from_u256(U256::from_u32(&env, oid as u32)),
+                Bn254Fr::from_u256(U256::from_u32(&env, idx as u32)),
+                Bn254Fr::from_u256(U256::from_u32(&env, 99)),
+            ];
+            let (_, proof) = make_valid_vk_and_proof(&env, &pub_in);
+            client.claim_with_zk_proof(
+                &oid, &user, &d, &k, amt, &BytesN::from_array(&env, &nul),
+                &proof, &pub_in, &Bn254Fr::from_u256(U256::from_u32(&env, *blind)), &Bytes::from_slice(&env, b"p")
+            );
+        }
+
+        // LP reclaims exact $50.00 remainder via CAP-0084 MuxedAddress
+        let muxed = MuxedAddress::from(lp.clone());
+        let reclaimed = client.close_order_to_muxed(&oid, &muxed);
+        assert_eq!(reclaimed, 500_000_000i128);
+        assert_eq!(token.balance(&lp), lp_start - 500_000_000i128);
+
+        // User still withdraws exact $50.00 confidential balance
+        let withdrawn = client.withdraw_confidential(
+            &user,
+            &5000u64,
+            &Bn254Fr::from_u256(U256::from_u32(&env, 100)),
+        );
+        assert_eq!(withdrawn, 500_000_000i128);
+        assert_eq!(token.balance(&user), 500_000_000i128);
+        // Vault conservation: exact 0 stroops left stranded
+        assert_eq!(token.balance(&client.address), 0i128);
     }
 }
