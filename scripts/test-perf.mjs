@@ -18,7 +18,7 @@ async function test(name, fn) {
   console.log(`  [PASS] ${name}`);
 }
 
-async function waitForServer(retries = 25) {
+async function waitForServer(retries = 50) {
   for (let i = 0; i < retries; i++) {
     try {
       const r = await fetch(`${BASE}/api/status`);
