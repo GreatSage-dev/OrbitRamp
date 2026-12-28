@@ -7,11 +7,14 @@
   "scripts": {
     "dev": "node apps/web/server.mjs",
     "demo": "node apps/web/server.mjs",
-    "build:contract": "stellar contract build",
-    "test:contract": "cargo test",
+    "build:contract": "stellar contract build --manifest-path contracts/orbitramp-vault/Cargo.toml",
+    "test:contract": "cargo +stable-x86_64-pc-windows-gnu test",
+    "test:http": "node scripts/test-http.mjs",
     "deploy:testnet": "node scripts/deploy-testnet.mjs",
     "verify": "node scripts/verify.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "check:words": "node scripts/check-words.mjs",
+    "evidence": "node scripts/verify.mjs"
   },
   "dependencies": {
     "@noble/curves": "^1.9.4",
