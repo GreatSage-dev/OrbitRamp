@@ -4,49 +4,56 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OrbitRamp — Zero-KYC Fiat to Confidential Stellar USDC</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #03050a;
-      --panel: #0b0f19;
-      --panel-2: #111726;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #eef3ff;
-      --muted: #8f9bb3;
-      --green: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.12);
-      --red: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.12);
-      --sky: #8ea6ff;
-      --amber: #f59e0b;
+      color-scheme: light;
+      --hero-bg: #020409;
+      --paper: #fcfcf9;
+      --surface: #f4f4f0;
+      --card-white: #ffffff;
+      --ink: #111827;
+      --ink-secondary: #4b5563;
+      --ink-muted: #9ca3af;
+      --cobalt: #1d4ed8;
+      --cobalt-soft: rgba(29, 78, 216, 0.08);
+      --cobalt-line: rgba(29, 78, 216, 0.22);
+      --hairline: rgba(17, 24, 39, 0.09);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.1);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.09);
+      --amber: #b45309;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
     body {
-      background: var(--bg);
-      color: var(--text);
+      background: var(--paper);
+      color: var(--ink);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.5;
+      font-size: 14.5px;
+      line-height: 1.65;
+      letter-spacing: 0em;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* ================= HERO / HEADER (REFERENCE RECREATION) ================= */
+    /* ================= 1. HERO / HEADER (OBSIDIAN SPOTLIGHT) ================= */
     .hero-shell {
       position: relative;
       width: 100%;
-      min-height: 0;
-      background: #020409;
+      background: var(--hero-bg);
+      color: #eef3ff;
       overflow: hidden;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
       display: flex;
       flex-direction: column;
     }
-
-    /* Top Nav */
     .topbar {
       position: relative;
       z-index: 20;
@@ -67,16 +74,11 @@
       text-decoration: none;
       font-size: 16px;
       font-weight: 600;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.03em;
       justify-self: start;
     }
     .brand:hover { text-decoration: none; }
-    .brand-mark {
-      width: 22px;
-      height: 22px;
-      color: #f5f7ff;
-      flex-shrink: 0;
-    }
+    .brand-mark { width: 22px; height: 22px; color: #f5f7ff; flex-shrink: 0; }
     .nav-links {
       display: flex;
       align-items: center;
@@ -88,13 +90,10 @@
       text-decoration: none;
       font-size: 13.5px;
       font-weight: 500;
-      transition: color 0.15s ease;
+      transition: color 160ms ease;
     }
     .nav-links a.active,
-    .nav-links a:hover {
-      color: #ffffff;
-      text-decoration: none;
-    }
+    .nav-links a:hover { color: #ffffff; text-decoration: none; }
     .nav-actions {
       display: flex;
       align-items: center;
@@ -110,9 +109,10 @@
       padding: 7px 14px;
       border-radius: 7px;
       text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 140ms var(--ease-out);
       white-space: nowrap;
     }
+    .nav-btn:active { transform: scale(0.97); }
     .nav-btn:hover { text-decoration: none; }
     .nav-btn-ghost {
       color: rgba(238, 243, 255, 0.85);
@@ -135,7 +135,6 @@
       color: #ffffff;
     }
 
-    /* Overhead Light Bar + Volumetric Cone */
     .spotlight-stage {
       position: relative;
       z-index: 10;
@@ -151,9 +150,7 @@
       height: 3px;
       border-radius: 999px;
       background: linear-gradient(90deg, rgba(130, 152, 255, 0) 0%, #9db2ff 22%, #eef2ff 50%, #9db2ff 78%, rgba(130, 152, 255, 0) 100%);
-      box-shadow:
-        0 0 18px 2px rgba(124, 146, 255, 0.78),
-        0 6px 40px 8px rgba(84, 110, 255, 0.58);
+      box-shadow: 0 0 18px 2px rgba(124, 146, 255, 0.78), 0 6px 40px 8px rgba(84, 110, 255, 0.58);
       margin-bottom: 30px;
     }
     .light-cone {
@@ -170,8 +167,6 @@
         conic-gradient(from 180deg at 50% 0%, transparent 0deg, rgba(108, 134, 255, 0.18) 24deg, transparent 52deg, transparent 308deg, rgba(108, 134, 255, 0.18) 336deg, transparent 360deg);
       filter: blur(18px);
     }
-
-    /* Hero Typography */
     .hero-title {
       position: relative;
       z-index: 10;
@@ -226,8 +221,9 @@
       font-weight: 600;
       text-decoration: none;
       box-shadow: 0 6px 24px rgba(255, 255, 255, 0.12);
-      transition: transform 0.12s ease, background 0.15s ease;
+      transition: transform 140ms var(--ease-out), background 160ms ease;
     }
+    .cta-white:active { transform: scale(0.97); }
     .cta-white:hover { background: #e8eeff; text-decoration: none; }
     .cta-dark {
       display: inline-flex;
@@ -241,15 +237,14 @@
       font-size: 13.5px;
       font-weight: 500;
       text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: transform 140ms var(--ease-out), background 160ms ease, border-color 160ms ease;
     }
+    .cta-dark:active { transform: scale(0.97); }
     .cta-dark:hover {
       background: rgba(20, 27, 46, 0.9);
       border-color: rgba(255, 255, 255, 0.28);
       text-decoration: none;
     }
-
-    /* Atmospheric Horizon, Logos & Mountain Ridge Silhouette */
     .horizon-zone {
       position: relative;
       width: 100%;
@@ -267,8 +262,7 @@
       width: min(1240px, 135vw);
       height: 250px;
       pointer-events: none;
-      background:
-        radial-gradient(38% 52% at 50% 60%, rgba(235, 244, 255, 0.94) 0%, rgba(154, 188, 248, 0.56) 28%, rgba(44, 72, 148, 0.28) 56%, rgba(2, 4, 9, 0) 80%);
+      background: radial-gradient(38% 52% at 50% 60%, rgba(235, 244, 255, 0.94) 0%, rgba(154, 188, 248, 0.56) 28%, rgba(44, 72, 148, 0.28) 56%, rgba(2, 4, 9, 0) 80%);
       filter: blur(12px);
       z-index: 1;
     }
@@ -296,7 +290,6 @@
       text-shadow: 0 1px 14px rgba(8, 16, 36, 0.55);
     }
     .rail-item svg { width: 15px; height: 15px; opacity: 0.92; }
-
     .mountain-svg {
       position: relative;
       z-index: 4;
@@ -306,14 +299,12 @@
       margin-top: -38px;
       pointer-events: none;
     }
-
-    /* Bottom 3-Column Metrics Strip inside Header */
     .hero-metrics-wrap {
       position: relative;
       z-index: 10;
       width: 100%;
       background: linear-gradient(180deg, rgba(2, 4, 9, 0.72) 0%, #020409 36%);
-      padding: 14px 24px 24px;
+      padding: 14px 24px 28px;
     }
     .hero-metrics {
       max-width: 620px;
@@ -323,10 +314,7 @@
       align-items: center;
       text-align: center;
     }
-    .metric-cell {
-      padding: 4px 18px;
-      position: relative;
-    }
+    .metric-cell { padding: 4px 18px; position: relative; }
     .metric-cell + .metric-cell::before {
       content: '';
       position: absolute;
@@ -350,120 +338,521 @@
       color: rgba(196, 208, 232, 0.62);
     }
 
-    /* ================= WORKBENCH BODY (EXISTING FUNCTIONALITY) ================= */
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 48px 20px 64px; }
-    .meta-bar {
+    /* ================= 2. EDITORIAL LANDING BODY (AIRY WHITESPACE) ================= */
+    .editorial-shell {
+      position: relative;
+      background: var(--paper);
+      color: var(--ink);
+      padding-top: 112px;
+    }
+
+    /* Left-margin sticky section rail (matches reference) */
+    .side-rail {
+      position: fixed;
+      left: max(28px, calc(50% - 590px));
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 260ms var(--ease-out);
+    }
+    .side-rail.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .rail-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: color 180ms ease;
+    }
+    .rail-link::before {
+      content: '···';
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: rgba(17, 24, 39, 0.18);
+      transition: color 180ms ease;
+    }
+    .rail-link.is-active,
+    .rail-link:hover {
+      color: var(--cobalt);
+      text-decoration: none;
+    }
+    .rail-link.is-active::before {
+      content: '▪▪▪';
+      color: var(--cobalt);
+    }
+
+    /* Centered Editorial Column (~720px with generous outer margins) */
+    .ed-col {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .ed-section {
+      padding-bottom: 128px;
+    }
+    .ed-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 48px;
+    }
+    .pixel-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Silkscreen', monospace;
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: var(--cobalt);
+    }
+    .pixel-kicker svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .status-inline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 2-Column Editorial Split (exact screenshot rhythm) */
+    .ed-split {
+      display: grid;
+      grid-template-columns: 5fr 6fr;
+      gap: 44px;
+      align-items: start;
+      margin-bottom: 52px;
+    }
+    .ed-badge-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .ed-icon-tile {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: #0b0f19;
+      color: #f5f7ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ed-icon-tile.cobalt { background: var(--cobalt); }
+    .ed-icon-tile.emerald { background: #065f46; }
+    .ed-brand-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+    .pixel-h2 {
+      font-family: 'Silkscreen', monospace;
+      font-size: 17px;
+      font-weight: 400;
+      line-height: 1.45;
+      letter-spacing: 0.01em;
+      color: var(--cobalt);
+    }
+    .ed-meta-date {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .ed-prose {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      color: var(--ink-secondary);
+      font-size: 14px;
+      line-height: 1.68;
+      letter-spacing: 0em;
+    }
+    .ed-prose a {
+      color: var(--cobalt);
+      text-decoration: underline;
+      text-decoration-color: rgba(29, 78, 216, 0.3);
+      text-underline-offset: 3px;
+    }
+    .ed-prose a:hover { text-decoration-color: var(--cobalt); }
+
+    /* Wide Interactive Product Stage Frame (mirrors Screenshot 2 document + floating panel) */
+    .stage-frame {
+      background: #f2f3f5;
+      border: 1px solid rgba(17, 24, 39, 0.08);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .receipt-sheet {
+      background: var(--card-white);
+      border: 1px solid rgba(17, 24, 39, 0.08);
+      border-radius: 10px;
+      padding: 22px;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+    }
+    .sheet-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .sheet-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin-bottom: 14px;
+    }
+    .sheet-lines {
+      display: grid;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+    }
+    .sheet-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sheet-row span:first-child { color: var(--ink-muted); }
+    .sheet-row span:last-child {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    /* Floating Interactive Action Panel (mirrors Screenshot 2 floating AI Review box) */
+    .action-panel {
+      background: var(--card-white);
+      border: 1px solid rgba(17, 24, 39, 0.09);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 12px 32px rgba(17, 24, 39, 0.08), 0 2px 6px rgba(17, 24, 39, 0.04);
+    }
+    .panel-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 24px;
-    }
-    .meta-pill {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
-      padding: 7px 12px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      color: var(--sky);
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 18px;
-      margin-bottom: 24px;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
-    }
-    .card h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .tag {
-      font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 500;
-    }
-    .tag.bad { background: var(--red-soft); color: var(--red); }
-    .tag.good { background: var(--green-soft); color: var(--green); }
-    .list { list-style: none; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
-    .list strong { color: var(--text); }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-    button {
-      font-family: 'Inter', sans-serif;
-      font-size: 13px;
       font-weight: 600;
-      padding: 10px 16px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 14px;
     }
-    button:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.5; cursor: wait; }
-    .btn-primary { background: var(--green); color: #04130d; }
-    .btn-secondary { background: var(--panel-2); color: var(--text); border-color: var(--border); }
-    .btn-danger { background: var(--red-soft); color: var(--red); border-color: rgba(239,68,68,0.35); }
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
+    .mode-segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .seg-btn {
+      font-family: 'Inter', sans-serif;
       font-size: 12px;
-      word-break: break-all;
+      font-weight: 500;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      text-align: left;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 140ms var(--ease-out);
     }
+    .seg-btn:active { transform: scale(0.97); }
+    .seg-btn:disabled { opacity: 0.5; cursor: wait; }
+    .seg-btn.primary {
+      grid-column: span 2;
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+      font-weight: 600;
+      text-align: center;
+      padding: 10px 12px;
+    }
+    .seg-btn.danger {
+      color: var(--red);
+      background: var(--red-soft);
+      border-color: rgba(220, 38, 38, 0.18);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .seg-btn:hover:not(:disabled) { border-color: rgba(17, 24, 39, 0.25); color: var(--ink); }
+      .seg-btn.primary:hover:not(:disabled) { background: #1e40af; color: #ffffff; }
+      .seg-btn.danger:hover:not(:disabled) { background: rgba(220, 38, 38, 0.14); color: var(--red); }
+    }
+
     .output {
       margin-top: 16px;
-      background: #05070d;
-      border: 1px solid var(--border);
+      background: var(--card-white);
+      border: 1px solid var(--hairline);
       border-radius: 10px;
-      padding: 16px;
-      min-height: 110px;
+      padding: 16px 18px;
+      font-size: 13px;
+      transition: border-color 200ms ease;
     }
-    .output.pass { border-color: var(--green); }
-    .output.fail { border-color: var(--red); }
-    .kv { display: grid; grid-template-columns: 180px 1fr; gap: 8px 12px; font-size: 13px; margin-top: 10px; }
-    .kv div:nth-child(odd) { color: var(--muted); }
-    a { color: var(--sky); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 500; }
+    .output.pass { border-color: var(--green); background: #f6fdf9; }
+    .output.fail { border-color: var(--red); background: #fef7f7; }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+    .kv { display: grid; grid-template-columns: 160px 1fr; gap: 6px 12px; font-size: 12.5px; margin-top: 10px; }
+    .kv div:nth-child(odd) { color: var(--ink-muted); }
 
+    .caption-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .caption-year { font-size: 12px; color: var(--ink-muted); margin-bottom: 2px; font-variant-numeric: tabular-nums; }
+    .caption-title {
+      font-family: 'Silkscreen', monospace;
+      font-size: 13px;
+      color: var(--cobalt);
+    }
+    .caption-desc { font-size: 13px; color: var(--ink-secondary); margin-top: 3px; }
+    .caption-arrow { color: var(--cobalt); font-size: 16px; flex-shrink: 0; }
+
+    /* 2-Up Feature Cards (mirrors Screenshot 2 bottom pair) */
+    .two-up {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 48px;
+    }
+    .mini-card-visual {
+      background: #f4f5f7;
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 18px;
+      min-height: 156px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      transition: transform 220ms var(--ease-out), border-color 200ms ease;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .mini-card:hover .mini-card-visual {
+        transform: translateY(-2px);
+        border-color: rgba(29, 78, 216, 0.25);
+      }
+    }
+    .code-pill {
+      background: var(--card-white);
+      border: 1px solid var(--hairline);
+      border-radius: 7px;
+      padding: 9px 11px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .code-pill strong { color: var(--ink); font-weight: 500; }
+    .code-pill.accent strong { color: var(--cobalt); }
+    .code-pill.safe strong { color: var(--green); }
+
+    /* Step Rows (mirrors Screenshot 3 Narrative AI / Heygo / Tred spacious rows) */
+    .step-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 72px;
+    }
+    .step-row {
+      display: grid;
+      grid-template-columns: 5fr 6fr;
+      gap: 44px;
+      align-items: start;
+    }
+
+    /* Comparison Ledger & Verified Receipts Table */
+    .ledger-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    .ledger-table th,
+    .ledger-table td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--hairline);
+      vertical-align: top;
+    }
+    .ledger-table th {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+    .ledger-table a { color: var(--cobalt); text-decoration: none; }
+    .ledger-table a:hover { text-decoration: underline; }
+    .status-word {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--green);
+    }
+    .status-word.bad { color: var(--red); }
+
+    /* ================= 3. MONUMENTAL RULED CLOSING SECTION (SCREENSHOT 4) ================= */
+    .closing-band {
+      position: relative;
+      padding: 96px 0 64px;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 47px,
+        rgba(29, 78, 216, 0.14) 47px,
+        rgba(29, 78, 216, 0.14) 48px
+      );
+      border-top: 1px solid rgba(29, 78, 216, 0.12);
+    }
+    .closing-title {
+      font-family: 'Silkscreen', monospace;
+      font-size: clamp(2.1rem, 5.2vw, 3.6rem);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: 0.01em;
+      color: var(--cobalt);
+      margin-bottom: 40px;
+    }
+    .closing-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 28px;
+      padding-bottom: 40px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .closing-link {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      padding-bottom: 4px;
+      border-bottom: 1px dashed rgba(29, 78, 216, 0.45);
+      transition: color 160ms ease, border-color 160ms ease;
+    }
+    .closing-link:hover {
+      color: var(--cobalt);
+      border-bottom-color: var(--cobalt);
+      text-decoration: none;
+    }
+    .closing-foot {
+      margin-top: 24px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* ================= 4. PREMIUM SCROLL REVEALS ================= */
+    .reveal-up {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 520ms var(--ease-out), transform 520ms var(--ease-out);
+      transition-delay: var(--delay, 0ms);
+    }
+    .reveal-clip {
+      opacity: 0;
+      transform: translateY(16px);
+      clip-path: inset(0 0 10% 0 round 14px);
+      transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out), clip-path 620ms var(--ease-out);
+      transition-delay: var(--delay, 0ms);
+    }
+    .reveal-up.in-view,
+    .reveal-clip.in-view {
+      opacity: 1;
+      transform: translateY(0);
+      clip-path: inset(0 0 0 0 round 14px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal-up, .reveal-clip {
+        opacity: 1 !important;
+        transform: none !important;
+        clip-path: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1180px) {
+      .side-rail { display: none; }
+    }
     @media (max-width: 820px) {
       .topbar { grid-template-columns: auto auto; padding: 16px 18px; }
       .nav-links { display: none; }
-      .hero-shell { min-height: 660px; }
-      .light-bar { margin-bottom: 40px; }
       .hero-metrics { grid-template-columns: 1fr; gap: 18px; }
       .metric-cell + .metric-cell::before { display: none; }
+      .ed-split, .step-row, .stage-grid, .two-up { grid-template-columns: 1fr; gap: 24px; }
+      .ed-section { padding-bottom: 88px; }
+      .editorial-shell { padding-top: 72px; }
     }
     @media (max-width: 640px) {
+      .brand-wordmark { display: none; }
       .kv { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
+  <!-- ================= HEADER (OBSIDIAN SPOTLIGHT + APERTURE SPLIT MARK) ================= -->
   <header class="hero-shell" id="top">
     <div class="light-cone" aria-hidden="true"></div>
 
     <nav class="topbar" aria-label="Primary navigation">
-      <a class="brand" href="#top">
+      <a class="brand" href="#top" aria-label="OrbitRamp Home">
         <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8" stroke-dasharray="18 6" />
-          <circle cx="12" cy="12" r="3.2" fill="currentColor" />
-          <circle cx="19" cy="7.5" r="2" fill="currentColor" />
+          <path d="M4.5 14.5A8 8 0 0 1 14.5 4.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M19.5 9.5A8 8 0 0 1 9.5 19.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="3" fill="currentColor"/>
         </svg>
-        <span>OrbitRamp</span>
+        <span class="brand-wordmark">OrbitRamp</span>
       </a>
 
       <ul class="nav-links">
         <li><a href="#top" class="active">Home</a></li>
         <li><a href="#workbench">Live Demo</a></li>
+        <li><a href="#architecture">How It Works</a></li>
         <li><a href="#receipts">Receipts</a></li>
-        <li><a href="#compare">Protocol 30</a></li>
       </ul>
 
       <div class="nav-actions">
@@ -488,7 +877,7 @@
 
       <div class="hero-ctas">
         <a class="cta-white" href="#workbench">Get Started</a>
-        <a class="cta-dark" href="#workbench" onclick="setTimeout(() => runFlow('revolut', 'honest'), 300)">Try Demo &#8599;</a>
+        <a class="cta-dark" href="#workbench" onclick="setTimeout(() => runFlow('revolut', 'honest'), 350)">Try Demo &#8599;</a>
       </div>
     </div>
 
@@ -534,13 +923,9 @@
             <stop offset="100%" stop-color="#020409" />
           </linearGradient>
         </defs>
-        <!-- Distant atmospheric peaks -->
         <path d="M0 168 L110 124 L210 148 L335 78 L445 142 L560 156 L660 176 L780 174 L895 148 L1045 84 L1175 138 L1315 112 L1440 156 L1440 220 L0 220 Z" fill="url(#ridgeBack)" />
-        <!-- Mid-ground jagged ridge framing central valley glow -->
         <path d="M0 132 L85 114 L195 154 L318 92 L412 146 L525 170 L645 186 L795 186 L915 164 L1038 96 L1152 148 L1285 118 L1375 140 L1440 124 L1440 220 L0 220 Z" fill="url(#ridgeMid)" />
-        <!-- Rim-light crest highlights -->
         <path d="M0 132 L85 114 L195 154 L318 92 L412 146 L525 170 M915 164 L1038 96 L1152 148 L1285 118 L1440 124" fill="none" stroke="rgba(182, 206, 255, 0.24)" stroke-width="1.2" />
-        <!-- Foreground obsidian slopes -->
         <path d="M0 158 L160 182 L350 198 L610 206 L830 206 L1090 196 L1285 176 L1440 152 L1440 220 L0 220 Z" fill="url(#ridgeFront)" />
       </svg>
 
@@ -563,66 +948,287 @@
     </div>
   </header>
 
-  <div class="wrap">
-    <div class="meta-bar" id="compare">
-      <div style="font-size: 13px; color: var(--muted);">Live Stellar Protocol 30 ("Bell") Verification Workbench</div>
-      <div class="meta-pill" id="netStatus">Loading Protocol 30 Testnet status...</div>
-    </div>
+  <!-- ================= EDITORIAL LANDING BODY ================= -->
+  <main class="editorial-shell">
+    <aside class="side-rail" id="sideRail" aria-label="Section navigation">
+      <a class="rail-link is-active" href="#workbench" data-section="workbench">Live Proof</a>
+      <a class="rail-link" href="#architecture" data-section="architecture">Mechanism</a>
+      <a class="rail-link" href="#compare" data-section="compare">Compare</a>
+      <a class="rail-link" href="#receipts" data-section="receipts">Receipts</a>
+      <a class="rail-link" href="#verify" data-section="verify">Verify</a>
+    </aside>
 
-    <div class="grid-2">
-      <div class="card">
-        <h2>Status Quo (MoonPay / Public Ramps) <span class="tag bad">5% Fee + Doxxed</span></h2>
-        <ul class="list">
-          <li><strong>Onboarding wall:</strong> 3-day passport KYC and rejected non-US debit cards.</li>
-          <li><strong>Fee tax:</strong> 4.5%–5% card spread just to buy $50 of USDC.</li>
-          <li><strong>Public explorer leak:</strong> Every dollar onboarded from your bank is permanently visible in plaintext on public block explorers.</li>
-        </ul>
+    <!-- SECTION 1: LIVE PROOF WORKBENCH -->
+    <section class="ed-section" id="workbench">
+      <div class="ed-col">
+        <div class="ed-section-head reveal-up">
+          <div class="pixel-kicker">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 14.5A8 8 0 0 1 14.5 4.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M19.5 9.5A8 8 0 0 1 9.5 19.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+            <span>LIVE PROOF</span>
+          </div>
+          <div class="status-inline" id="netStatus">Connecting to Protocol 30 Testnet...</div>
+        </div>
+
+        <div class="ed-split reveal-up" style="--delay: 60ms;">
+          <div>
+            <div class="ed-badge-row">
+              <span class="ed-icon-tile">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4.5 14.5A8 8 0 0 1 14.5 4.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M19.5 9.5A8 8 0 0 1 9.5 19.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+              </span>
+              <span class="ed-brand-name">OrbitRamp Vault</span>
+            </div>
+            <h2 class="pixel-h2">END-TO-END PRIVATE FIAT SETTLEMENT</h2>
+            <div class="ed-meta-date">Protocol 30 Testnet &middot; Zero Wallet Needed</div>
+          </div>
+          <div class="ed-prose">
+            <p>Conventional on-ramps force a three-day passport review, charge a 5% card spread, and broadcast your exact deposit amount in plaintext on public block explorers.</p>
+            <p>OrbitRamp reads the RSA-2048 DKIM signature already inside your Wise or Revolut confirmation email, proves it via native Soroban <a href="#receipts">CAP-0074 BN254 Groth16</a>, and credits a homomorphic Pedersen balance commitment with selective Auditor View Keys.</p>
+          </div>
+        </div>
+
+        <!-- Wide Interactive Proof Stage -->
+        <div class="stage-frame reveal-clip" style="--delay: 110ms;">
+          <div class="stage-grid">
+            <div class="receipt-sheet">
+              <div class="sheet-label">RFC 6376 BANK RECEIPT &middot; DKIM SIGNED</div>
+              <div class="sheet-title">Transfer Confirmation (.eml)</div>
+              <div class="sheet-lines">
+                <div class="sheet-row"><span>Sender Domain</span><span>revolut.com / wise.com</span></div>
+                <div class="sheet-row"><span>Signature</span><span>RSA-2048 SHA-256</span></div>
+                <div class="sheet-row"><span>On-Chain Check</span><span>BN254 Pairing (CAP-0074)</span></div>
+                <div class="sheet-row"><span>Public Ledger</span><span>Pedersen G1 Commitment</span></div>
+                <div class="sheet-row"><span>Auditor View</span><span>AES-256-GCM Ciphertext</span></div>
+              </div>
+            </div>
+
+            <div class="action-panel">
+              <div class="panel-top">
+                <span>PROTOCOL 30 VERIFIER</span>
+                <span>LIVE TESTNET</span>
+              </div>
+              <div class="mode-segment">
+                <button class="seg-btn primary" id="btnRevolut" onclick="runFlow('revolut', 'honest')">Prove &amp; Settle Revolut €25 Receipt</button>
+                <button class="seg-btn" id="btnReplay" onclick="runFlow('wise', 'honest')">Attack: Replay Wise $50</button>
+                <button class="seg-btn danger" id="btnTamper" onclick="runFlow('revolut', 'tamper')">Attack: Tamper 1 Byte</button>
+                <button class="seg-btn danger" id="btnUntrusted" onclick="runFlow('revolut', 'untrusted')" style="grid-column: span 2; text-align: center;">Attack: Untrusted Bank Domain</button>
+              </div>
+              <div style="font-size: 12px; color: var(--ink-muted); line-height: 1.5;">
+                Every button executes live RSA-2048 DKIM verification, local BN254 Groth16 proving, and real Soroban contract checks.
+              </div>
+            </div>
+          </div>
+
+          <div class="output" id="resultBox">
+            <div class="mono" style="color: var(--ink-muted);">Select an action above to execute live RSA-2048 DKIM + BN254 Groth16 verification against Stellar Protocol 30 Testnet.</div>
+          </div>
+        </div>
+
+        <div class="caption-row reveal-up" style="--delay: 140ms;">
+          <div>
+            <div class="caption-year">2026 &middot; Live Interactive Stage</div>
+            <div class="caption-title">PROVE HONEST RECEIPTS OR FIRE ADVERSARIAL ATTACKS</div>
+            <div class="caption-desc">Real cryptographic verification with zero mocked proofs and zero wallet extension setup.</div>
+          </div>
+          <span class="caption-arrow" aria-hidden="true">&#8594;</span>
+        </div>
+
+        <!-- 2-Up Secondary Showcase Cards -->
+        <div class="two-up">
+          <div class="mini-card reveal-up" style="--delay: 60ms;">
+            <div class="mini-card-visual">
+              <div class="code-pill"><span>Public Explorer</span><strong>HIDDEN (G1 Point)</strong></div>
+              <div class="code-pill accent"><span>Auditor View Key</span><strong>$50.00 &middot; wise.com</strong></div>
+              <div class="code-pill safe"><span>Commitment Math</span><strong>C = v&middot;G + r&middot;H</strong></div>
+            </div>
+            <div class="caption-year">Selective Privacy</div>
+            <div class="caption-row" style="margin-top: 2px;">
+              <div class="caption-title">PUBLICLY HIDDEN, AUDITOR VERIFIABLE</div>
+              <span class="caption-arrow" aria-hidden="true">&#8594;</span>
+            </div>
+            <div class="caption-desc">Balances stay hidden on public explorers while designated auditors decrypt compliance proofs.</div>
+          </div>
+
+          <div class="mini-card reveal-up" style="--delay: 130ms;">
+            <div class="mini-card-visual">
+              <div class="code-pill"><span>DkimRegistry</span><strong>wise.com &middot; revolut.com</strong></div>
+              <div class="code-pill"><span>Nullifier Burn</span><strong>Permanent Storage</strong></div>
+              <div class="code-pill safe"><span>LP Reclaim</span><strong>CAP-0084 MuxedAddress</strong></div>
+            </div>
+            <div class="caption-year">Replay &amp; Tamper Defense</div>
+            <div class="caption-row" style="margin-top: 2px;">
+              <div class="caption-title">ONE-BYTE TAMPER &amp; REPLAY REFUSAL</div>
+              <span class="caption-arrow" aria-hidden="true">&#8594;</span>
+            </div>
+            <div class="caption-desc">Changing one digit breaks RSA-2048 DKIM and Soroban pairing; replaying burns on Error #6.</div>
+          </div>
+        </div>
       </div>
-      <div class="card">
-        <h2>OrbitRamp (Protocol 30 Native) <span class="tag good">Zero-KYC + Private</span></h2>
-        <ul class="list">
-          <li><strong>Cryptographic proof:</strong> Verifies real RSA-2048 DKIM receipts + Soroban native <code>CAP-0074</code> BN254 Groth16 pairing on-chain.</li>
-          <li><strong>Confidential balance:</strong> Credits a homomorphic BN254 Pedersen commitment; public observers never see your balance or bank name.</li>
-          <li><strong>Compliance ready:</strong> Designated Auditor View Key selectively decrypts settlements without exposing data to the public.</li>
-        </ul>
+    </section>
+
+    <!-- SECTION 2: HOW IT WORKS (SPACIOUS EDITORIAL ROWS) -->
+    <section class="ed-section" id="architecture">
+      <div class="ed-col">
+        <div class="ed-section-head reveal-up">
+          <div class="pixel-kicker">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M5 8h6M8 5v6"/></svg>
+            <span>MECHANISM</span>
+          </div>
+          <div class="status-inline">3 Deterministic Stages</div>
+        </div>
+
+        <div class="step-stack">
+          <div class="step-row reveal-up">
+            <div>
+              <div class="ed-badge-row">
+                <span class="ed-icon-tile">01</span>
+                <span class="ed-brand-name">Bank Ingress</span>
+              </div>
+              <h3 class="pixel-h2">RFC 6376 RSA-2048 DKIM VERIFICATION</h3>
+              <div class="ed-meta-date">~3.5ms local verification</div>
+            </div>
+            <div class="ed-prose">
+              <p>When you send a normal bank transfer on Wise or Revolut, the bank signs the email receipt with its RSA-2048 DKIM private key. OrbitRamp parses the header and body hash directly in the client.</p>
+              <p>Your personal name, email address, and bank account details never leave your device or touch the Stellar ledger.</p>
+            </div>
+          </div>
+
+          <div class="step-row reveal-up">
+            <div>
+              <div class="ed-badge-row">
+                <span class="ed-icon-tile cobalt">02</span>
+                <span class="ed-brand-name">Soroban Protocol 30</span>
+              </div>
+              <h3 class="pixel-h2">NATIVE BN254 GROTH16 PAIRING CHECK</h3>
+              <div class="ed-meta-date">~28ms proving &middot; CAP-0074 / CAP-0080</div>
+            </div>
+            <div class="ed-prose">
+              <p>The client generates a BN254 Groth16 proof bound to the registered bank key hash, exact transfer cents, LP order ID, and unique receipt nullifier.</p>
+              <p>The deployed Soroban contract executes <code>env.crypto().bn254().pairing_check()</code> natively on-chain and permanently burns the nullifier so no receipt can ever be claimed twice.</p>
+            </div>
+          </div>
+
+          <div class="step-row reveal-up">
+            <div>
+              <div class="ed-badge-row">
+                <span class="ed-icon-tile emerald">03</span>
+                <span class="ed-brand-name">Confidential Settlement</span>
+              </div>
+              <h3 class="pixel-h2">HOMOMORPHIC PEDERSEN CREDITS &amp; CAP-0084</h3>
+              <div class="ed-meta-date">Zero balance doxxing &middot; MuxedAddress LP exit</div>
+            </div>
+            <div class="ed-prose">
+              <p>Instead of emitting a plaintext USDC transfer, the vault homomorphically adds <code>C = v*G + r*H</code> to your confidential balance commitment. Multiple receipts accumulate privately in one G1 point.</p>
+              <p>Withdraw spendable USDC anytime by opening your commitment, while liquidity providers reclaim unfilled balances through Protocol 30 <code>CAP-0084</code> MuxedAddress payouts.</p>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card" id="workbench" style="margin-bottom: 24px;">
-      <h2>10-Second Judge Workbench (Live Protocol 30 Testnet) <span class="tag good">Zero Wallet Needed</span></h2>
-      <p style="font-size: 14px; color: var(--muted);">Run the real RSA-2048 DKIM verifier and BN254 Groth16 prover directly against the deployed <code>OrbitRampVault</code> contract on Stellar Testnet, or fire adversarial attacks to verify on-chain refusal.</p>
+    <!-- SECTION 3: STATUS QUO VS ORBITRAMP -->
+    <section class="ed-section" id="compare">
+      <div class="ed-col">
+        <div class="ed-section-head reveal-up">
+          <div class="pixel-kicker">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 5h12M2 11h12"/></svg>
+            <span>COMPARE</span>
+          </div>
+          <div class="status-inline">Status Quo vs. Protocol 30 Native</div>
+        </div>
 
-      <div class="controls">
-        <button class="btn-primary" id="btnRevolut" onclick="runFlow('revolut', 'honest')">1. Prove &amp; Settle Revolut €25 Receipt (Live Testnet)</button>
-        <button class="btn-secondary" id="btnReplay" onclick="runFlow('wise', 'honest')">2. Attack: Replay Already-Claimed Wise $50 Receipt</button>
-        <button class="btn-danger" id="btnTamper" onclick="runFlow('revolut', 'tamper')">3. Attack: Tamper 1 Byte ($25 -&gt; $99.99)</button>
-        <button class="btn-danger" id="btnUntrusted" onclick="runFlow('revolut', 'untrusted')">4. Attack: Untrusted Bank Domain</button>
+        <table class="ledger-table reveal-up" style="--delay: 60ms;">
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Status Quo (Card / Public Ramps)</th>
+              <th>OrbitRamp (Protocol 30 Native)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Onboarding</strong></td>
+              <td>3-day passport KYC, rejected regional cards</td>
+              <td><span class="status-word">Zero-KYC</span> via existing Wise / Revolut email</td>
+            </tr>
+            <tr>
+              <td><strong>Fee &amp; Spread</strong></td>
+              <td><span class="status-word bad">4.5%–5.0%</span> card processing tax</td>
+              <td><span class="status-word">0% card tax</span>, direct pooled LP corridors</td>
+            </tr>
+            <tr>
+              <td><strong>Public Privacy</strong></td>
+              <td><span class="status-word bad">Doxxed</span> plaintext balance on public explorers</td>
+              <td><span class="status-word">Pedersen G1</span> commitment, hidden on-chain</td>
+            </tr>
+            <tr>
+              <td><strong>Compliance</strong></td>
+              <td>Centralized honeypot database</td>
+              <td><span class="status-word">Auditor View Key</span> selective AES-256-GCM disclosure</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
+    </section>
 
-      <div class="output" id="resultBox">
-        <div class="mono" style="color: var(--muted);">Click any action above to execute real RSA-2048 DKIM + BN254 Groth16 verification against Stellar Protocol 30 Testnet.</div>
+    <!-- SECTION 4: VERIFIED ON-CHAIN RECEIPTS -->
+    <section class="ed-section" id="receipts" style="padding-bottom: 112px;">
+      <div class="ed-col">
+        <div class="ed-section-head reveal-up">
+          <div class="pixel-kicker">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8.5l3 3 7-7"/></svg>
+            <span>ON-CHAIN RECEIPTS</span>
+          </div>
+          <div class="status-inline">deployments/testnet.json</div>
+        </div>
+
+        <div id="ledgerTable" class="reveal-up mono" style="color: var(--ink-muted);">
+          Loading live Protocol 30 Testnet contract and transaction receipts...
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card" id="receipts">
-      <h2>Verified On-Chain Protocol 30 Receipts (<code>deployments/testnet.json</code>)</h2>
-      <div id="ledgerTable" class="mono" style="color: var(--muted);">Loading live contract and transaction receipts...</div>
-    </div>
-  </div>
+    <!-- SECTION 5: MONUMENTAL RULED CLOSING SECTION (SCREENSHOT 4) -->
+    <section class="closing-band" id="verify">
+      <div class="ed-col">
+        <h2 class="closing-title reveal-up">
+          READY TO<br />SETTLE PRIVATELY?
+        </h2>
+
+        <div class="closing-links reveal-up" style="--delay: 80ms;">
+          <a class="closing-link" href="#workbench">Run Live Proof &#8593;</a>
+          <a class="closing-link" id="contractExplorerLink" href="https://stellar.expert/explorer/testnet/contract/CDB3MQMUWKJNN5FIQXD3AEPFDDF3FC5JE3FOB2RRTBPJZ3OLSX4REMUT" target="_blank" rel="noreferrer">Stellar Expert Contract</a>
+          <a class="closing-link" href="#receipts">6/6 Verified Testnet TXs</a>
+          <a class="closing-link" href="#architecture">103/103 Passing Tests</a>
+        </div>
+
+        <div class="closing-foot reveal-up" style="--delay: 120ms;">
+          <span>&copy; 2026 OrbitRamp &middot; Stellar Protocol 30 ("Bell")</span>
+          <span class="mono">Contract: CDB3MQMU...X4REMUT</span>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <script>
     let deployment = null;
 
     async function init() {
-      const res = await fetch('/api/status');
-      const data = await res.json();
-      deployment = data.deployment;
-      const pill = document.getElementById('netStatus');
-      if (deployment) {
-        pill.textContent = `Protocol 30 Testnet | ${deployment.contractId.slice(0, 10)}...${deployment.contractId.slice(-6)}`;
-        renderReceipts(deployment);
-      } else {
-        pill.textContent = 'Run npm run deploy:testnet first';
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        deployment = data.deployment;
+        const pill = document.getElementById('netStatus');
+        if (deployment) {
+          pill.textContent = `Protocol 30 Testnet | ${deployment.contractId.slice(0, 10)}...${deployment.contractId.slice(-6)}`;
+          const link = document.getElementById('contractExplorerLink');
+          if (link) link.href = `https://stellar.expert/explorer/testnet/contract/${deployment.contractId}`;
+          renderReceipts(deployment);
+        } else {
+          pill.textContent = 'Run npm run deploy:testnet first';
+        }
+      } catch (e) {
+        const pill = document.getElementById('netStatus');
+        if (pill) pill.textContent = 'Offline preview mode';
       }
     }
 
@@ -631,20 +1237,20 @@
         <tr>
           <td>${k}</td>
           <td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/${h}" target="_blank" rel="noreferrer">${h.slice(0, 20)}...${h.slice(-8)}</a></td>
-          <td><span class="tag good">SUCCESS</span></td>
+          <td><span class="status-word">SUCCESS</span></td>
         </tr>
       `).join('');
 
       document.getElementById('ledgerTable').innerHTML = `
-        <div class="kv" style="margin-bottom: 14px;">
+        <div class="kv" style="margin-bottom: 18px;">
           <div>OrbitRampVault Contract</div>
-          <div><a href="https://stellar.expert/explorer/testnet/contract/${dep.contractId}" target="_blank" rel="noreferrer">${dep.contractId}</a></div>
+          <div class="mono"><a href="https://stellar.expert/explorer/testnet/contract/${dep.contractId}" target="_blank" rel="noreferrer">${dep.contractId}</a></div>
           <div>1-Byte Tamper Test</div>
-          <div><span class="tag good">${dep.adversarialChecks.oneByteTamperRejectedOnChain ? 'REJECTED ON-CHAIN' : 'PENDING'}</span></div>
+          <div><span class="status-word">${dep.adversarialChecks.oneByteTamperRejectedOnChain ? 'REJECTED ON-CHAIN' : 'PENDING'}</span></div>
           <div>Replay Nullifier Test</div>
-          <div><span class="tag good">${dep.adversarialChecks.replayNullifierRejectedOnChain ? 'REJECTED ON-CHAIN' : 'PENDING'}</span></div>
+          <div><span class="status-word">${dep.adversarialChecks.replayNullifierRejectedOnChain ? 'REJECTED ON-CHAIN' : 'PENDING'}</span></div>
         </div>
-        <table>
+        <table class="ledger-table">
           <thead><tr><th>Transaction</th><th>Stellar Testnet Hash</th><th>Status</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
@@ -654,7 +1260,7 @@
     async function runFlow(provider, mode) {
       const box = document.getElementById('resultBox');
       box.className = 'output';
-      box.innerHTML = `<div class="mono" style="color: var(--sky);">Running RSA-2048 DKIM check, BN254 Groth16 prover, and Protocol 30 Testnet verification...</div>`;
+      box.innerHTML = `<div class="mono" style="color: var(--cobalt);">Running RSA-2048 DKIM check, BN254 Groth16 prover, and Protocol 30 Testnet verification...</div>`;
 
       const buttons = document.querySelectorAll('button');
       buttons.forEach((b) => (b.disabled = true));
@@ -699,6 +1305,50 @@
       }
     }
 
+    // Premium IntersectionObserver scroll reveals + left-rail scroll spy
+    function initScrollChoreography() {
+      const revealEls = document.querySelectorAll('.reveal-up, .reveal-clip');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('in-view');
+              io.unobserve(entry.target);
+            }
+          }
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+        revealEls.forEach((el) => io.observe(el));
+      } else {
+        revealEls.forEach((el) => el.classList.add('in-view'));
+      }
+
+      const hero = document.getElementById('top');
+      const rail = document.getElementById('sideRail');
+      const railLinks = document.querySelectorAll('.rail-link');
+      const sections = ['workbench', 'architecture', 'compare', 'receipts', 'verify']
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+
+      function updateRail() {
+        if (!hero || !rail) return;
+        const pastHero = window.scrollY > hero.offsetHeight - 140;
+        rail.classList.toggle('visible', pastHero);
+
+        let activeId = sections[0]?.id;
+        for (const sec of sections) {
+          const rect = sec.getBoundingClientRect();
+          if (rect.top <= window.innerHeight * 0.42) activeId = sec.id;
+        }
+        railLinks.forEach((a) => {
+          a.classList.toggle('is-active', a.dataset.section === activeId);
+        });
+      }
+
+      window.addEventListener('scroll', updateRail, { passive: true });
+      updateRail();
+    }
+
+    initScrollChoreography();
     init();
   </script>
 </body>
