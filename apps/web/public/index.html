@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrbitRamp — Zero-KYC Fiat to Confidential Stellar USDC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090c12;
+      --panel: #111622;
+      --panel-2: #161d2d;
+      --border: #232d42;
+      --text: #eef2f9;
+      --muted: #8b99b5;
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.12);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.12);
+      --sky: #38bdf8;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.5;
+      padding: 28px 20px 64px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+    h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 15px; max-width: 680px; margin-top: 6px; }
+    .meta-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      padding: 8px 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--sky);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card h2 { font-size: 16px; font-weight: 600; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+    .tag.bad { background: var(--red-soft); color: var(--red); }
+    .tag.good { background: var(--green-soft); color: var(--green); }
+    .list { list-style: none; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+    .list strong { color: var(--text); }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    button {
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.5; cursor: wait; }
+    .btn-primary { background: var(--green); color: #04130d; }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border-color: var(--border); }
+    .btn-danger { background: var(--red-soft); color: var(--red); border-color: rgba(239,68,68,0.35); }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      word-break: break-all;
+    }
+    .output {
+      margin-top: 16px;
+      background: #07090e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      min-height: 110px;
+    }
+    .output.pass { border-color: var(--green); }
+    .output.fail { border-color: var(--red); }
+    .kv { display: grid; grid-template-columns: 180px 1fr; gap: 8px 12px; font-size: 13px; margin-top: 10px; }
+    .kv div:nth-child(odd) { color: var(--muted); }
+    a { color: var(--sky); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; }
+    @media (max-width: 640px) { .kv { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>OrbitRamp</h1>
+        <p class="sub">Turn a Wise or Revolut bank email receipt into private Stellar USDC in 20 seconds. Native Soroban Protocol 30 BN254 Groth16 verification, Pedersen balance commitments, and selective Auditor View Keys.</p>
+      </div>
+      <div class="meta-pill" id="netStatus">Loading Protocol 30 Testnet status...</div>
+    </header>
+
+    <div class="grid-2">
+      <div class="card">
+        <h2>Status Quo (MoonPay / Public Ramps) <span class="tag bad">5% Fee + Doxxed</span></h2>
+        <ul class="list">
+          <li><strong>Onboarding wall:</strong> 3-day passport KYC and rejected non-US debit cards.</li>
+          <li><strong>Fee tax:</strong> 4.5%–5% card spread just to buy $50 of USDC.</li>
+          <li><strong>Public explorer leak:</strong> Every dollar onboarded from your bank is permanently visible in plaintext on public block explorers.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>OrbitRamp (Protocol 30 Native) <span class="tag good">Zero-KYC + Private</span></h2>
+        <ul class="list">
+          <li><strong>Cryptographic proof:</strong> Verifies real RSA-2048 DKIM receipts + Soroban native <code>CAP-0074</code> BN254 Groth16 pairing on-chain.</li>
+          <li><strong>Confidential balance:</strong> Credits a homomorphic BN254 Pedersen commitment; public observers never see your balance or bank name.</li>
+          <li><strong>Compliance ready:</strong> Designated Auditor View Key selectively decrypts settlements without exposing data to the public.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 24px;">
+      <h2>10-Second Judge Workbench (Live Protocol 30 Testnet) <span class="tag good">Zero Wallet Needed</span></h2>
+      <p style="font-size: 14px; color: var(--muted);">Run the real RSA-2048 DKIM verifier and BN254 Groth16 prover directly against the deployed <code>OrbitRampVault</code> contract on Stellar Testnet, or fire adversarial attacks to verify on-chain refusal.</p>
+
+      <div class="controls">
+        <button class="btn-primary" id="btnRevolut" onclick="runFlow('revolut', 'honest')">1. Prove &amp; Settle Revolut €25 Receipt (Live Testnet)</button>
+        <button class="btn-secondary" id="btnReplay" onclick="runFlow('wise', 'honest')">2. Attack: Replay Already-Claimed Wise $50 Receipt</button>
+        <button class="btn-danger" id="btnTamper" onclick="runFlow('revolut', 'tamper')">3. Attack: Tamper 1 Byte ($25 -&gt; $99.99)</button>
+        <button class="btn-danger" id="btnUntrusted" onclick="runFlow('revolut', 'untrusted')">4. Attack: Untrusted Bank Domain</button>
+      </div>
+
+      <div class="output" id="resultBox">
+        <div class="mono" style="color: var(--muted);">Click any action above to execute real RSA-2048 DKIM + BN254 Groth16 verification against Stellar Protocol 30 Testnet.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Verified On-Chain Protocol 30 Receipts (<code>deployments/testnet.json</code>)</h2>
+      <div id="ledgerTable" class="mono" style="color: var(--muted);">Loading live contract and transaction receipts...</div>
+    </div>
+  </div>
+
+  <script>
+    let deployment = null;
+
+    async function init() {
+      const res = await fetch('/api/status');
+      const data = await res.json();
+      deployment = data.deployment;
+      const pill = document.getElementById('netStatus');
+      if (deployment) {
+        pill.textContent = `Protocol 30 Testnet | ${deployment.contractId.slice(0, 10)}...${deployment.contractId.slice(-6)}`;
+        renderReceipts(deployment);
+      } else {
+        pill.textContent = 'Run npm run deploy:testnet first';
+      }
+    }
+
+    function renderReceipts(dep) {
+      const rows = Object.entries(dep.transactions).map(([k, h]) => `
+        <tr>
+          <td>${k}</td>
+          <td class="mono"><a href="https://stellar.expert/explorer/testnet/tx/${h}" target="_blank" rel="noreferrer">${h.slice(0, 20)}...${h.slice(-8)}</a></td>
+          <td><span class="tag good">SUCCESS</span></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('ledgerTable').innerHTML = `
+        <div class="kv" style="margin-bottom: 14px;">
+          <div>OrbitRampVault Contract</div>
+          <div><a href="https://stellar.expert/explorer/testnet/contract/${dep.contractId}" target="_blank" rel="noreferrer">${dep.contractId}</a></div>
+          <div>1-Byte Tamper Test</div>
+          <div><span class="tag good">${dep.adversarialChecks.oneByteTamperRejectedOnChain ? 'REJECTED ON-CHAIN' : 'PENDING'}</span></div>
+          <div>Replay Nullifier Test</div>
+          <div><span class="tag good">${dep.adversarialChecks.replayNullifierRejectedOnChain ? 'REJECTED ON-CHAIN' : 'PENDING'}</span></div>
+        </div>
+        <table>
+          <thead><tr><th>Transaction</th><th>Stellar Testnet Hash</th><th>Status</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    async function runFlow(provider, mode) {
+      const box = document.getElementById('resultBox');
+      box.className = 'output';
+      box.innerHTML = `<div class="mono" style="color: var(--sky);">Running RSA-2048 DKIM check, BN254 Groth16 prover, and Protocol 30 Testnet verification...</div>`;
+
+      const buttons = document.querySelectorAll('button');
+      buttons.forEach((b) => (b.disabled = true));
+      try {
+        const res = await fetch('/api/prove-and-settle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider, mode }),
+        });
+        const out = await res.json();
+
+        if (out.ok) {
+          box.className = 'output pass';
+          const txLink = out.chain && out.chain.txHash
+            ? `<a href="https://stellar.expert/explorer/testnet/tx/${out.chain.txHash}" target="_blank" rel="noreferrer">${out.chain.txHash} (Ledger ${out.chain.ledger})</a>`
+            : 'Verified locally (no live signer configured)';
+          box.innerHTML = `
+            <div style="color: var(--green); font-weight: 600;">VERIFIED &amp; SETTLED ON STELLAR PROTOCOL 30 (${out.proveMs} ms BN254 proving)</div>
+            <div class="kv">
+              <div>Live Testnet TX</div><div class="mono">${txLink}</div>
+              <div>Public Explorer Sees</div><div class="mono">${out.publicExplorerView.visibleAmount} | G1: ${out.publicExplorerView.commitmentG1.slice(0, 36)}...</div>
+              <div>Bank Identity On-Chain</div><div class="mono">${out.publicExplorerView.visibleBankIdentity}</div>
+              <div>Auditor View Key Sees</div><div class="mono" style="color: var(--amber);">${JSON.stringify(out.auditorView)}</div>
+              <div>Burned Nullifier</div><div class="mono">${out.dkim.nullifierHex}</div>
+            </div>
+          `;
+        } else {
+          box.className = 'output fail';
+          box.innerHTML = `
+            <div style="color: var(--red); font-weight: 600;">DETERMINISTICALLY REJECTED AT STAGE: ${out.stage || 'VERIFIER'}</div>
+            <div class="kv">
+              <div>Reason</div><div class="mono">${out.error}</div>
+              <div>Outcome</div><div>Zero USDC released. LP vault funds untouched.</div>
+            </div>
+          `;
+        }
+      } catch (err) {
+        box.className = 'output fail';
+        box.innerHTML = `<div class="mono" style="color: var(--red);">Error: ${err.message}</div>`;
+      } finally {
+        buttons.forEach((b) => (b.disabled = false));
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>

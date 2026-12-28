@@ -1,0 +1,50 @@
+{
+  "network": "Stellar Testnet (Protocol 30 \"Bell\")",
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "deployedAt": "2026-12-28T11:27:42.150Z",
+  "contractId": "CDB3MQMUWKJNN5FIQXD3AEPFDDF3FC5JE3FOB2RRTBPJZ3OLSX4REMUT",
+  "settlementTokenSacId": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "accounts": {
+    "admin": "GCD4MMSULJLICCVXYO5H7SY4D6LOC5ITWIGYYKQEVBQHIAMQTCFU5LW2",
+    "lp": "GDHA6WO73GHEOINPXCWYP2IWWXJQCXHNR3GQCLXQVLJS267HAYKVEYSD",
+    "demoUser": "GCUDGI4XJKGTS2YPIFC6FHBVHL35SLTZENWURUHD2CQUGXHQPXFJZSZK"
+  },
+  "auditorPubKeyHex": "964092d75febda9f10fbc8f8337cdc3315c57847fab434ed8d229529872fa86a",
+  "transactions": {
+    "initialize": "3bb194d6be5d4c85ee6e899fcc21e629787700af63676ddacf75e211f31c77fe",
+    "registerWiseDkim": "e7d2325dafabb93b85f2f3f0de58d096f5bda68aa167901a1599c9e45ef52a32",
+    "registerRevolutDkim": "dd1835e0ae91f4c2c9a7445426d0a03ff3f52125ff1e7eb99853cb55e67e0104",
+    "createOrder1": "915efad2d28f0311b0f68e09321d02d57fa9e8a5babfd716f5b0edccd2a96c42",
+    "zkClaimConfidential": "8b9a17ae1c9dc4b3c905135e7fd5498d045ff941604d9305f2c7fa6e0333dd67",
+    "confidentialWithdraw": "2bcfa71785579d4b7b05ca03f3bb69379ee100d5e74034f607783b8ce86831db"
+  },
+  "adversarialChecks": {
+    "oneByteTamperRejectedOnChain": true,
+    "replayNullifierRejectedOnChain": true
+  },
+  "sampleAuditorDecrypted": {
+    "orderId": 1,
+    "domain": "wise.com",
+    "amountCents": 5000,
+    "recipient": "GCUDGI4XJKGTS2YPIFC6FHBVHL35SLTZENWURUHD2CQUGXHQPXFJZSZK",
+    "nullifierHex": "8c2c916528c4e8746e079432eb59708c2a5f2e7786781e6b0d36e8dec0258cbc"
+  },
+  "fixtures": {
+    "wise": {
+      "domain": "wise.com",
+      "selector": "s2026",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoSPawYVRKR0KjAsNn7L9\nzDKhzxYsW93t/047fgMfnIm0stQzat5kFA2sWr7hH8F9OtXbz7PGq+hR7M2O3XMz\nAt3oE4rwWRwrcXQcBqNrHY94+HT4vKL3wiMsxQBB/AyKHcrqzu4FB1K6Lm5ETxop\nWcEETMAfBBfE6v/V06Yp1nvdhFR6umSe0RRlVOEKEHeMhHkOpakkYQsVGyCUrt27\n9/H6UBe4sr7jS18sZvVVGDo/QTyyGfEnEYrKAmE8efZxp+Lm7eXQOxmEWdJvypFU\n4JPnPFpASKF+alAEJca3xa7S6KFo0Xlb94qJA/141PI4lWTw0+PYOIqUXVSIHNMq\nQwIDAQAB\n-----END PUBLIC KEY-----\n",
+      "domainHashHex": "e7be5e4ede08c17d09cd56d03799f8bf939bb2d82fba58db61f4ec1f6e261a92",
+      "keyHashHex": "1bc4c0662cb943b872ed2f2078eea5cd2590deb541ae9999fdce1ddf1f2b2f34",
+      "sampleEml": "From: noreply@wise.com\r\nTo: user@private-redacted.local\r\nSubject: Wise transfer confirmation: $50.00 USD (Ref ORBIT-ORDER-1)\r\nDate: Mon, 28 Dec 2026 11:27:17 GMT\r\nDKIM-Signature: v=1; a=rsa-sha256; d=wise.com; s=s2026; h=from:to:subject:date; bh=/yHXmNxMlGQuiVCRWs83ZfDCQu7LGkb86Fhgkt7YLNE=; b=UQ+CVRUMwXpz3FKy0ZuB0YKY45APuFYO4glEq+w2pob1zWQZ20e5y98YLEiLiCxPyd4nu6TZ+i2fWoazxkBVrVRdZwmbt1Sq+HBYRgs5kTdPLA2AJjusdpHHwvt3B0xrd5lh5YNILeMja0Uw/JwsBL1gYwYZskS3pnDj9vv5qT6bBzlB0ISFQWoU3unwAmdA30c/TvZAfzgnPwHQ/7JviuYjO50e4+pGT4z+nDpKBJMwxgQyaEevbxdzDP4p0dJNH7PjwVGaO7DC0qoXOEmToT/VTXTXUhmuYLW4KTAO7g0k91cE/4Pyn0IDM9MDzpVWj77dBkru8mzyuZH+lRWQEw==\r\n\r\nYour Wise transfer has been sent.\r\n\r\nAmount: $50.00 USD\r\nReference: ORBIT-ORDER-1\r\nOrder-ID: 1\r\nStatus: Completed\r\nTimestamp: 2026-12-28T11:27:17.306Z"
+    },
+    "revolut": {
+      "domain": "revolut.com",
+      "selector": "s2026",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsqH2BQiM7Cp7d1OTdQMN\nL+C5tBkvE3qsOzCdJjsXcGpdDGV2aSNfw5tOSCf0x3rxPgs+iA1ycoDciX8fHiTN\ndauJKZO6vtLhtBcWIk31+8UCxabN6eoem8S122+w64UdYQksPIXO4womijVAaV/j\nfZlbg3zCvFl4x0bhXi0QCeB1CqUnVGsUvwkb9w0ZYh57pPGCRcGIATAN/VK+ntVH\nqqUkJbDJlQ6p6MR6nDqgVH7JqQxoi55rf2hfrhtJqfL899zOws3Qjs340Inslkm5\ncwgZutI/5cx/RiWSHIRuDcy3MNdy2dqDx2uyKZrmdEYbJVkIfHqKSo9UgA8NhJUn\nqQIDAQAB\n-----END PUBLIC KEY-----\n",
+      "domainHashHex": "b78fcdc9086e9bf153c1a7e059f010afb6fd7902e7a1a166ce62b1b492f2f656",
+      "keyHashHex": "0efb38ccc4a3b142fec55a2d8356205c4713b556c44ec43c90f6cd6881790cbf",
+      "sampleEml": "From: noreply@revolut.com\r\nTo: user@private-redacted.local\r\nSubject: Revolut transfer confirmation: $25.00 USD (Ref ORBIT-ORDER-1)\r\nDate: Mon, 28 Dec 2026 11:27:17 GMT\r\nDKIM-Signature: v=1; a=rsa-sha256; d=revolut.com; s=s2026; h=from:to:subject:date; bh=AxgoOQEYNgsyE2/TUOmxunSqPY3dEI/JS1rVOueQAvY=; b=SGpxDq8crfbc1tuh8gN+mI664C9BV9meuDgyxF3nMaoD39FzT2f7n3s1vprxcZ+J/9KcITdaKcq+c7+Ys+sDmDxU3R8G/C54ArBsnmW2vBQtWPUMcHFsBQgGm3SukSVWCp1GUH47EH7o/2b+jA/ZaNheBY7Q+F/OC1UfrYy8SF4KzeBGMcUb4vG+bTxiIINctbA0SN5nskWsiG9Wmc/mu3u2S+hrfdVUvRBbrXIiytui3mDG2j5/WS4/xtTIrEfcFA57gK+v0is7Dlb5/rFDgXPP//PqUGsZHczabrItM49vkvB+Ydlj8YNnsRymRrzGzFdIkDOfRWuORoVoDdndow==\r\n\r\nYour Revolut transfer has been sent.\r\n\r\nAmount: $25.00 USD\r\nReference: ORBIT-ORDER-1\r\nOrder-ID: 1\r\nStatus: Completed\r\nTimestamp: 2026-12-28T11:27:17.358Z"
+    }
+  }
+}
