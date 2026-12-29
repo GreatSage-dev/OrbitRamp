@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OrbitRamp — Zero-KYC Fiat to Confidential Stellar USDC</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script>
+    (function(){try{var t=localStorage.getItem('orbitramp-theme');if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}})();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
@@ -29,6 +32,67 @@
       --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
       --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #07090f;
+      --surface: #0e1320;
+      --card-white: #111726;
+      --ink: #eef3ff;
+      --ink-secondary: #9ca8c2;
+      --ink-muted: #677490;
+      --cobalt: #6c8eff;
+      --cobalt-soft: rgba(108, 142, 255, 0.14);
+      --cobalt-line: rgba(108, 142, 255, 0.28);
+      --hairline: rgba(238, 243, 255, 0.09);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.12);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.12);
+      --amber: #fbbf24;
+    }
+    [data-theme="dark"] .hero-meta-faded { color: rgba(140, 168, 255, 0.55); border-bottom-color: rgba(140, 168, 255, 0.4); }
+    [data-theme="dark"] .hero-wordmark {
+      background-image:
+        radial-gradient(rgba(7, 9, 15, 0.65) 1px, transparent 1.15px),
+        radial-gradient(rgba(108, 142, 255, 0.45) 1px, transparent 1.2px),
+        radial-gradient(ellipse 60% 45% at 22% 28%, #5b82ff 0%, rgba(91, 130, 255, 0.85) 38%, transparent 72%),
+        radial-gradient(ellipse 55% 48% at 74% 38%, #dce7ff 0%, rgba(168, 196, 255, 0.82) 42%, transparent 75%),
+        radial-gradient(ellipse 50% 45% at 50% 78%, #7fa0ff 0%, #527bff 55%, #3b63f6 100%),
+        linear-gradient(155deg, #5c83ff 0%, #99b7ff 42%, #e4ecff 64%, #6a8eff 86%, #4a72f5 100%);
+    }
+    [data-theme="dark"] .hero-cta-primary,
+    [data-theme="dark"] .seg-btn.primary { background: #eef3ff; color: #07090f; border-color: #eef3ff; }
+    [data-theme="dark"] .hero-cta-primary:hover,
+    [data-theme="dark"] .seg-btn.primary:hover:not(:disabled) { background: #d7e2ff; color: #07090f; }
+    [data-theme="dark"] .stage-frame,
+    [data-theme="dark"] .mini-card-visual { background: #0c101b; border-color: var(--hairline); }
+    [data-theme="dark"] .receipt-sheet,
+    [data-theme="dark"] .action-panel,
+    [data-theme="dark"] .code-pill { background: var(--card-white); border-color: var(--hairline); }
+    [data-theme="dark"] .output.pass { background: #071c15; border-color: var(--green); }
+    [data-theme="dark"] .output.fail { background: #1e0b0d; border-color: var(--red); }
+    [data-theme="dark"] .rail-link::before { color: rgba(238, 243, 255, 0.2); }
+    [data-theme="dark"] .closing-band {
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 47px, rgba(108, 142, 255, 0.14) 47px, rgba(108, 142, 255, 0.14) 48px);
+      border-top-color: rgba(108, 142, 255, 0.14);
+    }
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--hairline);
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: 'Silkscreen', monospace;
+      font-size: 10px;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 150ms ease, border-color 150ms ease;
+    }
+    .theme-btn:hover { color: var(--cobalt); border-color: var(--cobalt-line); }
+    .theme-btn svg { width: 12px; height: 12px; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; border-radius: 4px; }
@@ -719,6 +783,10 @@
           <a href="#workbench">LIVE DEMO</a>
           <a href="#receipts">RECEIPTS</a>
           <span id="heroClock">~116MS ZK</span>
+          <button type="button" class="theme-btn" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark theme">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3z"/></svg>
+            <span id="themeLabel">DARK</span>
+          </button>
         </div>
       </div>
 
@@ -1189,6 +1257,8 @@
         ctx.clearRect(0, 0, w, h);
 
         // Keep center 720px editorial column completely calm; frame outer margins
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        const rgb = isDark ? '108, 142, 255' : '20, 71, 230';
         const colHalf = Math.min(392, w * 0.44);
         const leftX = Math.round(w / 2 - colHalf) + 0.5;
         const rightX = Math.round(w / 2 + colHalf) + 0.5;
@@ -1196,7 +1266,7 @@
 
         // 1. Vertical framing hairlines
         ctx.lineWidth = 1;
-        ctx.strokeStyle = 'rgba(20, 71, 230, 0.065)';
+        ctx.strokeStyle = `rgba(${rgb}, ${isDark ? 0.1 : 0.065})`;
         ctx.beginPath();
         ctx.moveTo(leftX, 0); ctx.lineTo(leftX, h);
         ctx.moveTo(rightX, 0); ctx.lineTo(rightX, h);
@@ -1206,9 +1276,9 @@
         const segHalf = 110;
         for (const railX of [leftX, rightX]) {
           const grad = ctx.createLinearGradient(0, focusY - segHalf, 0, focusY + segHalf);
-          grad.addColorStop(0, 'rgba(20, 71, 230, 0)');
-          grad.addColorStop(0.5, 'rgba(20, 71, 230, 0.42)');
-          grad.addColorStop(1, 'rgba(20, 71, 230, 0)');
+          grad.addColorStop(0, `rgba(${rgb}, 0)`);
+          grad.addColorStop(0.5, `rgba(${rgb}, ${isDark ? 0.55 : 0.42})`);
+          grad.addColorStop(1, `rgba(${rgb}, 0)`);
           ctx.strokeStyle = grad;
           ctx.lineWidth = 1.5;
           ctx.beginPath();
@@ -1218,8 +1288,8 @@
 
           // Soft halo around focus node
           const glow = ctx.createRadialGradient(railX, focusY, 0, railX, focusY, 26);
-          glow.addColorStop(0, 'rgba(20, 71, 230, 0.22)');
-          glow.addColorStop(1, 'rgba(20, 71, 230, 0)');
+          glow.addColorStop(0, `rgba(${rgb}, ${isDark ? 0.3 : 0.22})`);
+          glow.addColorStop(1, `rgba(${rgb}, 0)`);
           ctx.fillStyle = glow;
           ctx.beginPath();
           ctx.arc(railX, focusY, 26, 0, Math.PI * 2);
@@ -1236,8 +1306,8 @@
           for (const a of arcs) {
             const distToFocus = Math.abs(a.cy - focusY);
             const focusBoost = Math.max(0, 1 - distToFocus / (h * 0.65));
-            const alpha = 0.06 + focusBoost * 0.14;
-            ctx.strokeStyle = `rgba(20, 71, 230, ${alpha.toFixed(3)})`;
+            const alpha = (isDark ? 0.1 : 0.06) + focusBoost * (isDark ? 0.2 : 0.14);
+            ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.arc(a.cx, a.cy, a.r, a.a0, a.a1);
@@ -1246,7 +1316,7 @@
             // Inner concentric dashed construction arc
             ctx.save();
             ctx.setLineDash([3, 7]);
-            ctx.strokeStyle = `rgba(20, 71, 230, ${(alpha * 0.65).toFixed(3)})`;
+            ctx.strokeStyle = `rgba(${rgb}, ${(alpha * 0.65).toFixed(3)})`;
             ctx.beginPath();
             ctx.arc(a.cx, a.cy, a.r - 36, a.a0 + 0.2, a.a1 - 0.2);
             ctx.stroke();
@@ -1255,7 +1325,7 @@
             // Glowing tip node on the orbital arc
             const tx = a.cx + Math.cos(a.a1) * a.r;
             const ty = a.cy + Math.sin(a.a1) * a.r;
-            ctx.fillStyle = `rgba(20, 71, 230, ${(0.22 + focusBoost * 0.45).toFixed(3)})`;
+            ctx.fillStyle = `rgba(${rgb}, ${(0.28 + focusBoost * 0.45).toFixed(3)})`;
             ctx.beginPath();
             ctx.arc(tx, ty, 2.2, 0, Math.PI * 2);
             ctx.fill();
@@ -1273,8 +1343,8 @@
               Math.max(0, 1 - dFocus / 150) * 0.38,
               Math.max(0, 1 - dPtr / 180) * 0.48
             );
-            const alpha = 0.1 + boost;
-            ctx.strokeStyle = `rgba(20, 71, 230, ${alpha.toFixed(3)})`;
+            const alpha = (isDark ? 0.16 : 0.1) + boost;
+            ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(rx - 4, y); ctx.lineTo(rx + 4, y);
@@ -1306,9 +1376,25 @@
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) scheduleDraw();
       });
+      window.redrawGeoCanvas = scheduleDraw;
       resize();
     }
 
+    function syncThemeUi() {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      const lbl = document.getElementById('themeLabel');
+      if (lbl) lbl.textContent = dark ? 'LIGHT' : 'DARK';
+    }
+    function toggleTheme() {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      if (next === 'dark') document.documentElement.dataset.theme = 'dark';
+      else delete document.documentElement.dataset.theme;
+      try { localStorage.setItem('orbitramp-theme', next); } catch {}
+      syncThemeUi();
+      if (window.redrawGeoCanvas) window.redrawGeoCanvas();
+    }
+
+    syncThemeUi();
     initScrollChoreography();
     initGeometricHairlines();
     init();

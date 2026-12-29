@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OrbitRamp Dashboard — Protocol 30 Confidential Settlement</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <script>
+    (function(){try{var t=localStorage.getItem('orbitramp-theme');if(t==='dark')document.documentElement.dataset.theme='dark';}catch(e){}})();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
@@ -26,6 +29,41 @@
       --amber: #b45309;
       --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #07090f;
+      --surface: #0e1320;
+      --card: #111726;
+      --ink: #eef3ff;
+      --ink-2: #9ca8c2;
+      --ink-muted: #677490;
+      --cobalt: #6c8eff;
+      --cobalt-hover: #8aa5ff;
+      --hairline: rgba(238, 243, 255, 0.09);
+      --hairline-strong: rgba(238, 243, 255, 0.18);
+      --green: #34d399;
+      --red: #f87171;
+      --amber: #fbbf24;
+    }
+    [data-theme="dark"] .run-btn { background: #eef3ff; color: #07090f; }
+    [data-theme="dark"] .run-btn:hover:not(:disabled) { background: #d7e2ff; }
+    [data-theme="dark"] .withdraw-btn { background: #eef3ff; color: #07090f; border-color: #eef3ff; }
+    [data-theme="dark"] .eml-editor.dragover { background: #151e34; }
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 0;
+      transition: color 150ms ease;
+    }
+    .theme-toggle:hover { color: var(--cobalt); }
+    .theme-toggle svg { width: 14px; height: 14px; }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; border-radius: 4px; }
@@ -647,7 +685,13 @@
       <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 14.5A8 8 0 0 1 14.5 4.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M19.5 9.5A8 8 0 0 1 9.5 19.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
       <span>OrbitRamp</span>
     </a>
-    <a class="back-link" href="/">Landing &#8599;</a>
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <button type="button" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark theme">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3z"/></svg>
+        <span class="dash-theme-lbl">Dark</span>
+      </button>
+      <a class="back-link" href="/">Landing &#8599;</a>
+    </div>
   </div>
   <div class="mobile-tabs" role="tablist">
     <button class="tab-opt selected" data-tab="settle" onclick="switchView('settle')">On-Ramp</button>
@@ -702,6 +746,10 @@
           <div class="net-row"><span class="dot-ok"></span><span>Stellar Protocol 30</span></div>
           <div class="net-sub" id="sideContract">Loading Testnet...</div>
         </div>
+        <button type="button" class="theme-toggle" id="dashThemeBtn" onclick="toggleTheme()" aria-label="Toggle dark theme">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13.5 9.8A5.5 5.5 0 0 1 6.2 2.5a5.5 5.5 0 1 0 7.3 7.3z"/></svg>
+          <span class="dash-theme-lbl">Dark mode</span>
+        </button>
         <a class="back-link" href="/">&#8592; Back to Landing</a>
       </div>
     </aside>
@@ -1396,6 +1444,21 @@
       }
     }
 
+    function syncThemeUi() {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      document.querySelectorAll('.dash-theme-lbl').forEach((el) => {
+        el.textContent = dark ? 'Light mode' : 'Dark mode';
+      });
+    }
+    function toggleTheme() {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      if (next === 'dark') document.documentElement.dataset.theme = 'dark';
+      else delete document.documentElement.dataset.theme;
+      try { localStorage.setItem('orbitramp-theme', next); } catch {}
+      syncThemeUi();
+    }
+
+    syncThemeUi();
     init();
   </script>
 </body>
