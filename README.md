@@ -6,7 +6,7 @@
 ![Tests](https://img.shields.io/badge/Tests-105%20%2F%20105%20Passing-059669)
 ![Contract](https://img.shields.io/badge/Soroban-Live%20Testnet-111827)
 
-[60-Second Judge Guide (`JUDGES.md`)](JUDGES.md) · [How to Run](#how-to-run) · [Verified Protocol 30 Receipts](#verified-protocol-30-testnet-receipts) · [105-Check Test Pyramid](#105-check-test-pyramid) · [What Is Real and What Is Simplified](#what-is-real-and-what-is-simplified)
+[**Live App (`orbitramp.vercel.app/dashboard`)**](https://orbitramp.vercel.app/dashboard) · [60-Second Judge Guide (`JUDGES.md`)](JUDGES.md) · [How to Run](#how-to-run) · [Verified Protocol 30 Receipts](#verified-protocol-30-testnet-receipts) · [105-Check Test Pyramid](#105-check-test-pyramid) · [What Is Real and What Is Simplified](#what-is-real-and-what-is-simplified)
 
 ---
 
