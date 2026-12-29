@@ -6,6 +6,9 @@ tools/
 dist/
 .next/
 build/
+!circuits/build/
+!circuits/build/**
+video/
 
 # Environment & Secrets
 .env
