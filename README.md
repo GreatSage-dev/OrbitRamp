@@ -1,6 +1,6 @@
 # OrbitRamp
 
-**Turn a Wise or Revolut bank email receipt into private Stellar USDC in 20 seconds with 28ms BN254 proofs and zero KYC.**
+**Turn a Wise or Revolut bank email receipt into private Stellar USDC in 20 seconds with ~116ms Circom BN254 proofs and zero KYC.**
 
 ![Stellar Protocol 30](https://img.shields.io/badge/Stellar-Protocol%2030%20Bell-1447e6)
 ![Tests](https://img.shields.io/badge/Tests-105%20%2F%20105%20Passing-059669)
@@ -18,7 +18,7 @@ Even after onboarding, public ramps expose every dollar you onboarded in plainte
 
 ## How OrbitRamp Works
 
-1. **Cryptographic bank proof:** Upload a DKIM-signed Wise or Revolut email receipt (`.eml`), or issue a fresh Testnet transfer receipt inside `/dashboard`. OrbitRamp verifies the real **RSA-2048 DKIM signature** locally and generates a **BN254 Groth16 proof** (`~28ms`) hiding your name, email, and bank handle.
+1. **Cryptographic bank proof:** Upload a DKIM-signed Wise or Revolut email receipt (`.eml`), or issue a fresh Testnet transfer receipt inside `/dashboard`. OrbitRamp verifies the real **RSA-2048 DKIM signature** locally and generates a **Circom + `snarkjs` BN254 Groth16 proof** (`~116ms`) hiding your name, email, and bank handle.
 2. **Native Soroban Protocol 30 verification:** `OrbitRampVault` checks the bank key inside its on-chain `DkimRegistry`, executes **`env.crypto().bn254().pairing_check`** (`CAP-0074` / `CAP-0080`), and permanently burns the receipt nullifier against replay.
 3. **Private Pedersen balance + selective compliance:** The contract homomorphically adds `C = v*G + r*H` to your confidential balance and seals an **AES-256-GCM** ciphertext readable only by the designated **Compliance Auditor View Key**. Open your commitment anytime via `withdraw_confidential` to receive spendable SAC tokens.
 

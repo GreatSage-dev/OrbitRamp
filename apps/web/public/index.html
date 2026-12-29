@@ -31,6 +31,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; border-radius: 4px; }
     html { scroll-behavior: smooth; }
     body {
       background: var(--paper);
@@ -703,7 +704,7 @@
           <a href="/dashboard">DASHBOARD</a>
           <a href="#workbench">LIVE DEMO</a>
           <a href="#receipts">RECEIPTS</a>
-          <span id="heroClock">28MS ZK</span>
+          <span id="heroClock">~116MS ZK</span>
         </div>
       </div>
 
@@ -799,7 +800,7 @@
             </div>
           </div>
 
-          <div class="output" id="resultBox">
+          <div class="output" id="resultBox" aria-live="polite">
             <div class="mono" style="color: var(--ink-muted);">Select an action above to execute live RSA-2048 DKIM + BN254 Groth16 verification against Stellar Protocol 30 Testnet.</div>
           </div>
         </div>
@@ -991,6 +992,15 @@
   </main>
 
   <script>
+    function esc(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     let deployment = null;
 
     async function init() {
@@ -1056,31 +1066,31 @@
         if (out.ok) {
           box.className = 'output pass';
           const txLink = out.chain && out.chain.txHash
-            ? `<a href="https://stellar.expert/explorer/testnet/tx/${out.chain.txHash}" target="_blank" rel="noreferrer">${out.chain.txHash} (Ledger ${out.chain.ledger})</a>`
+            ? `<a href="https://stellar.expert/explorer/testnet/tx/${encodeURIComponent(out.chain.txHash)}" target="_blank" rel="noreferrer">${esc(out.chain.txHash)} (Ledger ${esc(out.chain.ledger)})</a>`
             : 'Verified locally (no live signer configured)';
           box.innerHTML = `
-            <div style="color: var(--green); font-weight: 600;">VERIFIED &amp; SETTLED ON STELLAR PROTOCOL 30 (${out.proveMs} ms BN254 proving)</div>
+            <div style="color: var(--green); font-weight: 600;">VERIFIED &amp; SETTLED ON STELLAR PROTOCOL 30 (${esc(out.proveMs)} ms BN254 proving)</div>
             <div class="kv">
               <div>Live Testnet TX</div><div class="mono">${txLink}</div>
-              <div>Public Explorer Sees</div><div class="mono">${out.publicExplorerView.visibleAmount} | G1: ${out.publicExplorerView.commitmentG1.slice(0, 36)}...</div>
-              <div>Bank Identity On-Chain</div><div class="mono">${out.publicExplorerView.visibleBankIdentity}</div>
-              <div>Auditor View Key Sees</div><div class="mono" style="color: var(--amber);">${JSON.stringify(out.auditorView)}</div>
-              <div>Burned Nullifier</div><div class="mono">${out.dkim.nullifierHex}</div>
+              <div>Public Explorer Sees</div><div class="mono">${esc(out.publicExplorerView.visibleAmount)} | G1: ${esc(out.publicExplorerView.commitmentG1.slice(0, 36))}...</div>
+              <div>Bank Identity On-Chain</div><div class="mono">${esc(out.publicExplorerView.visibleBankIdentity)}</div>
+              <div>Auditor View Key Sees</div><div class="mono" style="color: var(--amber);">${esc(JSON.stringify(out.auditorView))}</div>
+              <div>Burned Nullifier</div><div class="mono">${esc(out.dkim.nullifierHex)}</div>
             </div>
           `;
         } else {
           box.className = 'output fail';
           box.innerHTML = `
-            <div style="color: var(--red); font-weight: 600;">DETERMINISTICALLY REJECTED AT STAGE: ${out.stage || 'VERIFIER'}</div>
+            <div style="color: var(--red); font-weight: 600;">DETERMINISTICALLY REJECTED AT STAGE: ${esc(out.stage || 'VERIFIER')}</div>
             <div class="kv">
-              <div>Reason</div><div class="mono">${out.error}</div>
+              <div>Reason</div><div class="mono">${esc(out.error)}</div>
               <div>Outcome</div><div>Zero USDC released. LP vault funds untouched.</div>
             </div>
           `;
         }
       } catch (err) {
         box.className = 'output fail';
-        box.innerHTML = `<div class="mono" style="color: var(--red);">Error: ${err.message}</div>`;
+        box.innerHTML = `<div class="mono" style="color: var(--red);">Error: ${esc(err.message)}</div>`;
       } finally {
         buttons.forEach((b) => (b.disabled = false));
       }

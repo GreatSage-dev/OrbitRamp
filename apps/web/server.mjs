@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import express from 'express';
 import cors from 'cors';
@@ -25,22 +26,51 @@ import {
 } from '../../lib/bn254-prover.mjs';
 import { createSignedReceiptFixture, verifyDkimReceipt } from '../../lib/dkim.mjs';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT_DIR = path.resolve(__dirname, '../..');
+const WRITABLE_DIR = process.env.VERCEL ? '/tmp' : ROOT_DIR;
+
 const app = express();
 app.use(cors());
 app.use(express.json({ limit: '2mb' }));
 
-const publicDir = path.resolve('apps/web/public');
+// Standard security headers
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  next();
+});
+
+// Lightweight per-IP rate limiter for POST endpoints (60 req/min)
+const postHits = new Map();
+function rateLimitPost(req, res, next) {
+  const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || 'local';
+  const now = Date.now();
+  const rec = postHits.get(ip);
+  if (!rec || now > rec.resetAt) {
+    postHits.set(ip, { count: 1, resetAt: now + 60_000 });
+    return next();
+  }
+  rec.count += 1;
+  if (rec.count > 60) {
+    return res.status(429).json({ ok: false, error: 'Too many requests. Please retry in a minute.' });
+  }
+  next();
+}
+
+const publicDir = path.join(ROOT_DIR, 'apps/web/public');
 app.use(express.static(publicDir));
 
 const RPC_URL = 'https://soroban-testnet.stellar.org';
 const server = new SorobanRpc.Server(RPC_URL);
 const FR_MOD = bn254.fields.Fr.ORDER;
 
-const LIVE_DKIM_PATH = path.resolve('.live-dkim-key.json');
-const LIVE_SESSION_PATH = path.resolve('.live-session.json');
+const LIVE_DKIM_PATH = path.join(WRITABLE_DIR, '.live-dkim-key.json');
+const LIVE_SESSION_PATH = path.join(WRITABLE_DIR, '.live-session.json');
 
 function loadDeployment() {
-  const p = path.resolve('deployments/testnet.json');
+  const p = path.join(ROOT_DIR, 'deployments/testnet.json');
   if (!fs.existsSync(p)) return null;
   return JSON.parse(fs.readFileSync(p, 'utf8'));
 }
@@ -51,7 +81,8 @@ function loadSession() {
   }
   try {
     return JSON.parse(fs.readFileSync(LIVE_SESSION_PATH, 'utf8'));
-  } catch {
+  } catch (err) {
+    console.error('[OrbitRamp] Failed to parse session file, resetting:', err.message);
     return { totalCents: 0, totalBlinding: '0', creditsCount: 0, recentTxs: [] };
   }
 }
@@ -301,7 +332,7 @@ app.get('/api/live-state', async (_req, res) => {
  * Generates a fresh, cryptographically unique RSA-2048 DKIM-signed bank email (.eml)
  * for any requested amount ($1.00 - $500.00) using a live Testnet-registered DKIM key.
  */
-app.post('/api/issue-receipt', async (req, res) => {
+app.post('/api/issue-receipt', rateLimitPost, async (req, res) => {
   try {
     const dep = loadDeployment();
     if (!dep) return res.status(500).json({ ok: false, error: 'Missing deployments/testnet.json' });
@@ -346,7 +377,7 @@ app.post('/api/issue-receipt', async (req, res) => {
  * Verifies an RFC 6376 .eml receipt (fixture, fresh live receipt, or user-uploaded .eml),
  * generates a real BN254 Groth16 proof + Pedersen commitment, and settles live on Protocol 30 Testnet.
  */
-app.post('/api/prove-and-settle', async (req, res) => {
+app.post('/api/prove-and-settle', rateLimitPost, async (req, res) => {
   try {
     const dep = loadDeployment();
     if (!dep) return res.status(500).json({ ok: false, error: 'Missing deployments/testnet.json' });
@@ -480,7 +511,7 @@ app.post('/api/prove-and-settle', async (req, res) => {
  * Opens the user's accumulated on-chain Pedersen commitment (C = v*G + r*H)
  * via `withdraw_confidential` on Stellar Protocol 30 Testnet and transfers real spendable tokens.
  */
-app.post('/api/withdraw', async (_req, res) => {
+app.post('/api/withdraw', rateLimitPost, async (_req, res) => {
   try {
     const dep = loadDeployment();
     if (!dep) return res.status(500).json({ ok: false, error: 'Missing deployments/testnet.json' });
@@ -543,7 +574,11 @@ app.post('/api/withdraw', async (_req, res) => {
   }
 });
 
-// Serve /judge directly to the landing workbench & /dashboard to the app console
+// Serve /, /judge, /dashboard, and /favicon.svg explicitly for Vercel Serverless rewrites
+app.get('/', (_req, res) => {
+  res.sendFile(path.join(publicDir, 'index.html'));
+});
+
 app.get('/judge', (_req, res) => {
   res.sendFile(path.join(publicDir, 'index.html'));
 });
@@ -552,8 +587,16 @@ app.get('/dashboard', (_req, res) => {
   res.sendFile(path.join(publicDir, 'dashboard.html'));
 });
 
-const PORT = process.env.PORT || 3030;
-app.listen(PORT, () => {
-  console.log(`OrbitRamp /judge workbench live at http://localhost:${PORT}/judge`);
-  console.log(`OrbitRamp /dashboard app live at http://localhost:${PORT}/dashboard`);
+app.get('/favicon.svg', (_req, res) => {
+  res.sendFile(path.join(publicDir, 'favicon.svg'));
 });
+
+const PORT = process.env.PORT || 3030;
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`OrbitRamp /judge workbench live at http://localhost:${PORT}/judge`);
+    console.log(`OrbitRamp /dashboard app live at http://localhost:${PORT}/dashboard`);
+  });
+}
+
+export default app;

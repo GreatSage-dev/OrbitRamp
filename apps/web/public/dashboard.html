@@ -28,6 +28,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; border-radius: 4px; }
     body {
       background: var(--paper);
       color: var(--ink);
@@ -841,7 +842,7 @@
         </div>
 
         <!-- Open-Ground Live Receipt Output -->
-        <div class="result-section" id="dashResult">
+        <div class="result-section" id="dashResult" aria-live="polite">
           <div class="result-head">
             <div class="result-banner" id="dashResultTitle">Latest Settlement Receipt</div>
             <div class="mono" id="dashResultTiming" style="color: var(--ink-muted);">Awaiting transaction</div>
@@ -963,6 +964,15 @@
       },
     };
 
+    function esc(v) {
+      return String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     let deployment = null;
     let liveState = null;
     let selectedRail = 'revolut';
@@ -977,6 +987,7 @@
         const isMatch = btn.dataset.tab === name;
         btn.classList.toggle('active', isMatch);
         btn.classList.toggle('selected', isMatch);
+        btn.setAttribute('aria-selected', String(isMatch));
       });
 
       const meta = VIEW_META[name];
@@ -1101,7 +1112,7 @@
           resTiming.textContent = `${out.proveMs} ms proving`;
 
           const txHtml = out.chain && out.chain.txHash
-            ? `<a href="https://stellar.expert/explorer/testnet/tx/${out.chain.txHash}" target="_blank" rel="noreferrer">${out.chain.txHash.slice(0, 22)}... (Ledger ${out.chain.ledger})</a>`
+            ? `<a href="https://stellar.expert/explorer/testnet/tx/${encodeURIComponent(out.chain.txHash)}" target="_blank" rel="noreferrer">${esc(out.chain.txHash.slice(0, 22))}... (Ledger ${esc(out.chain.ledger)})</a>`
             : 'Verified locally';
 
           resBody.innerHTML = `
@@ -1109,19 +1120,19 @@
               <div class="lens-col">
                 <div class="lens-kicker">PUBLIC EXPLORER SEES</div>
                 <div class="kv-list">
-                  <div class="kv-row"><span>Amount On-Chain</span><span>${out.publicExplorerView.visibleAmount}</span></div>
-                  <div class="kv-row"><span>Bank Identity</span><span>${out.publicExplorerView.visibleBankIdentity}</span></div>
-                  <div class="kv-row"><span>Pedersen G1</span><span>${out.publicExplorerView.commitmentG1.slice(0, 26)}...</span></div>
+                  <div class="kv-row"><span>Amount On-Chain</span><span>${esc(out.publicExplorerView.visibleAmount)}</span></div>
+                  <div class="kv-row"><span>Bank Identity</span><span>${esc(out.publicExplorerView.visibleBankIdentity)}</span></div>
+                  <div class="kv-row"><span>Pedersen G1</span><span>${esc(out.publicExplorerView.commitmentG1.slice(0, 26))}...</span></div>
                   <div class="kv-row"><span>Testnet TX</span><span>${txHtml}</span></div>
                 </div>
               </div>
               <div class="lens-col auditor">
                 <div class="lens-kicker">AUDITOR VIEW KEY SEES</div>
                 <div class="kv-list">
-                  <div class="kv-row"><span>Verified Domain</span><span>${out.auditorView.domain}</span></div>
-                  <div class="kv-row"><span>Exact Settlement</span><span>$${(out.auditorView.amountCents / 100).toFixed(2)} (${out.auditorView.amountCents} cents)</span></div>
-                  <div class="kv-row"><span>Order ID</span><span>#${out.auditorView.orderId}</span></div>
-                  <div class="kv-row"><span>Burned Nullifier</span><span>${out.dkim.nullifierHex.slice(0, 24)}...</span></div>
+                  <div class="kv-row"><span>Verified Domain</span><span>${esc(out.auditorView.domain)}</span></div>
+                  <div class="kv-row"><span>Exact Settlement</span><span>$${esc((out.auditorView.amountCents / 100).toFixed(2))} (${esc(out.auditorView.amountCents)} cents)</span></div>
+                  <div class="kv-row"><span>Order ID</span><span>#${esc(out.auditorView.orderId)}</span></div>
+                  <div class="kv-row"><span>Burned Nullifier</span><span>${esc(out.dkim.nullifierHex.slice(0, 24))}...</span></div>
                 </div>
               </div>
             </div>
@@ -1146,7 +1157,7 @@
           resTiming.textContent = out.proveMs ? `${out.proveMs} ms` : 'Blocked before chain';
           resBody.innerHTML = `
             <div class="kv-list" style="max-width: 680px;">
-              <div class="kv-row"><span>Reason</span><span style="color: var(--red);">${out.error}</span></div>
+              <div class="kv-row"><span>Reason</span><span style="color: var(--red);">${esc(out.error)}</span></div>
               <div class="kv-row"><span>Vault Outcome</span><span>Zero USDC released. LP liquidity untouched.</span></div>
             </div>
           `;
@@ -1186,8 +1197,8 @@
         resBody.innerHTML = `
           <div class="kv-list" style="max-width: 680px;">
             <div class="kv-row"><span>Pedersen Opening</span><span>Verified on-chain (C = v·G + r·H)</span></div>
-            <div class="kv-row"><span>Transferred Amount</span><span>$${out.withdrawnUsd} (${out.withdrawnCents * 100000} stroops)</span></div>
-            <div class="kv-row"><span>Live Testnet TX</span><span><a href="https://stellar.expert/explorer/testnet/tx/${out.chain.txHash}" target="_blank" rel="noreferrer">${out.chain.txHash}</a></span></div>
+            <div class="kv-row"><span>Transferred Amount</span><span>$${esc(out.withdrawnUsd)} (${esc(out.withdrawnCents * 100000)} stroops)</span></div>
+            <div class="kv-row"><span>Live Testnet TX</span><span><a href="https://stellar.expert/explorer/testnet/tx/${encodeURIComponent(out.chain.txHash)}" target="_blank" rel="noreferrer">${esc(out.chain.txHash)}</a></span></div>
           </div>
         `;
         await refreshLiveState();
@@ -1226,7 +1237,7 @@
         stage.textContent = out.proveMs ? `${out.proveMs} ms` : 'Blocked pre-chain';
         body.innerHTML = `
           <div class="kv-list" style="max-width: 680px;">
-            <div class="kv-row"><span>Contract / Verifier Response</span><span style="color: var(--red);">${out.error || 'None'}</span></div>
+            <div class="kv-row"><span>Contract / Verifier Response</span><span style="color: var(--red);">${esc(out.error || 'None')}</span></div>
             <div class="kv-row"><span>Result</span><span>Zero USDC released. LP vault protected.</span></div>
           </div>
         `;
@@ -1241,17 +1252,17 @@
 
     function updatePrivacyLens(pub, aud) {
       document.getElementById('lensPublicRows').innerHTML = `
-        <div class="kv-row"><span>Visible Balance</span><span>${pub.visibleAmount}</span></div>
-        <div class="kv-row"><span>Sender Bank Identity</span><span>${pub.visibleBankIdentity}</span></div>
-        <div class="kv-row"><span>Pedersen G1 Point</span><span>${pub.commitmentG1}</span></div>
-        <div class="kv-row"><span>Auditor Ciphertext</span><span>${pub.auditorCiphertextHex}</span></div>
+        <div class="kv-row"><span>Visible Balance</span><span>${esc(pub.visibleAmount)}</span></div>
+        <div class="kv-row"><span>Sender Bank Identity</span><span>${esc(pub.visibleBankIdentity)}</span></div>
+        <div class="kv-row"><span>Pedersen G1 Point</span><span>${esc(pub.commitmentG1)}</span></div>
+        <div class="kv-row"><span>Auditor Ciphertext</span><span>${esc(pub.auditorCiphertextHex)}</span></div>
       `;
       document.getElementById('lensAuditorRows').innerHTML = `
-        <div class="kv-row"><span>Verified Domain</span><span>${aud.domain}</span></div>
-        <div class="kv-row"><span>Exact Amount</span><span>$${(aud.amountCents / 100).toFixed(2)} (${aud.amountCents} cents)</span></div>
-        <div class="kv-row"><span>LP Corridor Order</span><span>Order #${aud.orderId}</span></div>
-        <div class="kv-row"><span>Recipient</span><span>${aud.recipient.slice(0, 12)}...${aud.recipient.slice(-8)}</span></div>
-        <div class="kv-row"><span>Burned Nullifier</span><span>${aud.nullifierHex}</span></div>
+        <div class="kv-row"><span>Verified Domain</span><span>${esc(aud.domain)}</span></div>
+        <div class="kv-row"><span>Exact Amount</span><span>$${esc((aud.amountCents / 100).toFixed(2))} (${esc(aud.amountCents)} cents)</span></div>
+        <div class="kv-row"><span>LP Corridor Order</span><span>Order #${esc(aud.orderId)}</span></div>
+        <div class="kv-row"><span>Recipient</span><span>${esc(aud.recipient.slice(0, 12))}...${esc(aud.recipient.slice(-8))}</span></div>
+        <div class="kv-row"><span>Burned Nullifier</span><span>${esc(aud.nullifierHex)}</span></div>
       `;
     }
 
@@ -1321,7 +1332,11 @@
         document.getElementById('withdrawBtn').disabled = !st.confidential.canWithdraw;
 
         renderLedger();
-      } catch {}
+      } catch (err) {
+        document.getElementById('statSpendable').textContent = 'RPC Error';
+        document.getElementById('statLiquidity').textContent = 'Retry';
+        document.getElementById('statOrderMeta').innerHTML = `<button class="text-action-btn" style="font-size:12px;" onclick="refreshLiveState()">RPC unreachable — Retry</button>`;
+      }
     }
 
     async function init() {
