@@ -5,6 +5,7 @@ import { createSignedReceiptFixture, verifyDkimReceipt } from '../lib/dkim.mjs';
 import {
   getCircuitSetup,
   generateGroth16Proof,
+  closeProver,
   encryptForAuditor,
   decryptWithAuditorKey,
   bytesToFrBigInt,
@@ -219,7 +220,7 @@ async function main() {
   const dkimOk = await verifyDkimReceipt(wiseFix.eml, { trustedPublicKeyPem: wiseFix.publicKeyPem });
   const recipient = 'GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAWHF';
 
-  const zk1 = generateGroth16Proof({
+  const zk1 = await generateGroth16Proof({
     domainKeyHashBytes: dkimOk.keyHash,
     amountCents: dkimOk.amountCents,
     orderId: 1,
@@ -274,8 +275,8 @@ async function main() {
     );
   });
 
-  await test('22. Zero-knowledge randomization: two proofs for same receipt have distinct A/C/commitment', () => {
-    const zk2 = generateGroth16Proof({
+  await test('22. Zero-knowledge randomization: two proofs for same receipt have distinct A/C/commitment', async () => {
+    const zk2 = await generateGroth16Proof({
       domainKeyHashBytes: dkimOk.keyHash,
       amountCents: dkimOk.amountCents,
       orderId: 1,
@@ -326,8 +327,8 @@ async function main() {
     assert.equal(commit(5000n, 999n).equals(commit(5000n, 1000n)), false);
   });
 
-  await test('27. Prover commitment matches independent Commit(amountCents, blinding) point', () => {
-    const p = generateGroth16Proof({
+  await test('27. Prover commitment matches independent Commit(amountCents, blinding) point', async () => {
+    const p = await generateGroth16Proof({
       domainKeyHashBytes: dkimOk.keyHash,
       amountCents: 7777,
       orderId: 1,
@@ -405,6 +406,7 @@ async function main() {
   });
 
   console.log(`\n=== ALL ${passed} CRYPTO, PARSER & PROPERTY/FUZZ TESTS PASSED (exit 0) ===`);
+  await closeProver();
 }
 
 main().catch((err) => {

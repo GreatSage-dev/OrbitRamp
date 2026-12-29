@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { createSignedReceiptFixture, verifyDkimReceipt } from '../lib/dkim.mjs';
 import {
   generateGroth16Proof,
+  closeProver,
   encryptForAuditor,
   decryptWithAuditorKey,
   hex,
@@ -39,7 +40,7 @@ async function main() {
   console.log(`[PASS] 1-byte tamper deterministically rejected: ${bad.reason}`);
 
   // 4. Generate real BN254 Groth16 proof + Confidential Pedersen commitment
-  const zk = generateGroth16Proof({
+  const zk = await generateGroth16Proof({
     domainKeyHashBytes: ok.keyHash,
     amountCents: ok.amountCents,
     orderId: ok.orderId,
@@ -70,6 +71,7 @@ async function main() {
   console.log(`[PASS] Auditor View Key decrypted selective disclosure payload: ${JSON.stringify(decrypted)}`);
 
   console.log('=== ALL 5 SMOKE CHECKS PASSED (exit 0) ===');
+  await closeProver();
 }
 
 main().catch((err) => {

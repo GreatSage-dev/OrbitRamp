@@ -394,7 +394,7 @@ app.post('/api/prove-and-settle', async (req, res) => {
     }
 
     const recipient = dep.accounts.demoUser;
-    const zk = generateGroth16Proof({
+    const zk = await generateGroth16Proof({
       domainKeyHashBytes: dkim.keyHash,
       amountCents: dkim.amountCents,
       orderId: 1,

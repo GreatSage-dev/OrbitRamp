@@ -9,7 +9,7 @@ npm install && npm run dev
 Open **`http://localhost:3030/dashboard`** (or **`http://localhost:3030/judge`** for the editorial overview).
 
 ## 0:10 — Green Path (Live End-to-End Private Settlement + Withdrawal)
-1. Confirm the top bar shows live on-chain **LP Corridor Liquidity** (`Order #1`) and **Spendable Wallet Balance** queried directly from Stellar Protocol 30 Testnet (`CDB3MQMUWKJNN5FIQXD3AEPFDDF3FC5JE3FOB2RRTBPJZ3OLSX4REMUT`).
+1. Confirm the top bar shows live on-chain **LP Corridor Liquidity** (`Order #1`) and **Spendable Wallet Balance** queried directly from Stellar Protocol 30 Testnet (`CARZWY5FOIAFA3ZEW5OQQZFUWIDUEPT5VIDSGYISXG2XSG4AMHEYCSSP`).
 2. Enter any USD amount (e.g., `15.00`), pick **Revolut** or **Wise**, and click **`Issue Signed .eml →`** (or switch to **`Upload .eml File`** and drop a real `.eml`).
 3. Click **`Prove & Settle Privately on Testnet →`**.
    - Watch all 3 pipeline stages verify live (`RSA-2048 DKIM` → `BN254 Groth16` ~28ms → `Pedersen Credit & Auditor Seal`).

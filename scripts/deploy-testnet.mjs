@@ -17,6 +17,7 @@ import { sha256 } from '@noble/hashes/sha256';
 import {
   getCircuitSetup,
   generateGroth16Proof,
+  closeProver,
   encryptForAuditor,
   decryptWithAuditorKey,
   hex,
@@ -238,7 +239,7 @@ async function main() {
   });
   if (!verified.ok) throw new Error(`DKIM verify failed: ${verified.reason}`);
 
-  const zk = generateGroth16Proof({
+  const zk = await generateGroth16Proof({
     domainKeyHashBytes: verified.keyHash,
     amountCents: verified.amountCents,
     orderId: 1,
@@ -392,6 +393,7 @@ async function main() {
   fs.writeFileSync('.env', envContent);
 
   console.log('\n=== DEPLOYMENT COMPLETE! Saved public receipts to deployments/testnet.json ===');
+  await closeProver();
 }
 
 main().catch((err) => {

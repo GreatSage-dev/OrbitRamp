@@ -2,6 +2,7 @@
 node_modules/
 target/
 test_snapshots/
+tools/
 dist/
 .next/
 build/

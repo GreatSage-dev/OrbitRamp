@@ -65,21 +65,19 @@ flowchart LR
 ## Verified Protocol 30 Testnet Receipts
 
 - **Network:** Stellar Testnet (`https://soroban-testnet.stellar.org`, Protocol 30 "Bell")
-- **OrbitRampVault Contract ID:** [`CDB3MQMUWKJNN5FIQXD3AEPFDDF3FC5JE3FOB2RRTBPJZ3OLSX4REMUT`](https://stellar.expert/explorer/testnet/contract/CDB3MQMUWKJNN5FIQXD3AEPFDDF3FC5JE3FOB2RRTBPJZ3OLSX4REMUT)
-- **WASM Hash (`wasm32v1-none`, 15,654 bytes):** `d84084ed6cb40419331828f7a7b3845ed2531a6ae51ff0fb260853be2c32a1ce`
+- **OrbitRampVault Contract ID:** [`CARZWY5FOIAFA3ZEW5OQQZFUWIDUEPT5VIDSGYISXG2XSG4AMHEYCSSP`](https://stellar.expert/explorer/testnet/contract/CARZWY5FOIAFA3ZEW5OQQZFUWIDUEPT5VIDSGYISXG2XSG4AMHEYCSSP)
+- **WASM Hash (`wasm32v1-none`, 15,654 bytes):** `28f5644ba9401602f8d03d62b0c37fe1d57c41fea33ecae5e5a16d00c3595c61`
 
 | Action | Stellar Testnet Transaction Hash | Ledger | Result |
 | :--- | :--- | :---: | :---: |
-| Initialize Vault (BN254 VK + Pedersen + Auditor) | [`3bb194d6...31c77fe`](https://stellar.expert/explorer/testnet/tx/3bb194d6be5d4c85ee6e899fcc21e629787700af63676ddacf75e211f31c77fe) | `6486715` | `SUCCESS` |
-| Register Wise RSA-2048 DKIM Key | [`e7d2325d...ef52a32`](https://stellar.expert/explorer/testnet/tx/e7d2325dafabb93b85f2f3f0de58d096f5bda68aa167901a1599c9e45ef52a32) | `6486716` | `SUCCESS` |
-| Register Revolut RSA-2048 DKIM Key | [`dd1835e0...67e0104`](https://stellar.expert/explorer/testnet/tx/dd1835e0ae91f4c2c9a7445426d0a03ff3f52125ff1e7eb99853cb55e67e0104) | `6486717` | `SUCCESS` |
-| LP Creates Corridor Order #1 (500 units) | [`915efad2...2264642`](https://stellar.expert/explorer/testnet/tx/915efad2d28f0311b0f68e09321d02d57fa9e8a5babfd716f5b0edccd2a96c42) | `6486718` | `SUCCESS` |
-| **BN254 Groth16 Claim + Confidential Credit ($50.00)** | [`8b9a17ae...333dd67`](https://stellar.expert/explorer/testnet/tx/8b9a17ae1c9dc4b3c905135e7fd5498d045ff941604d9305f2c7fa6e0333dd67) | `6486719` | `SUCCESS` |
-| **Confidential Pedersen Withdrawal ($50.00)** | [`2bcfa717...86831db`](https://stellar.expert/explorer/testnet/tx/2bcfa71785579d4b7b05ca03f3bb69379ee100d5e74034f607783b8ce86831db) | `6486720` | `SUCCESS` |
-| **Live `/dashboard` Claim ($15.00 Revolut)** | [`a740812c...1b4e01`](https://stellar.expert/explorer/testnet/tx/a740812c54e808f2a8d25bfe4945ea061f9efc9ac8e6ec2ce87ee476ec1b4e01) | `6495544` | `SUCCESS` |
-| **Live `/dashboard` Confidential Withdrawal ($15.00)** | [`91eda228...848cff`](https://stellar.expert/explorer/testnet/tx/91eda228c5e169f42ed2b0aba82020ffe2e58addce3ad8edf4704aacc8848cff) | `6495553` | `SUCCESS` |
-| **Adversarial: 1-Byte Tampered Amount ($50.01)** | On-chain simulation on `CDB3MQMU...REMUT` | — | **`Error(Contract, #7)` (`InvalidZkProof`)** |
-| **Adversarial: Replay Same Nullifier** | On-chain simulation on `CDB3MQMU...REMUT` | — | **`Error(Contract, #6)` (`NullifierAlreadyUsed`)** |
+| Initialize Vault (Real Circom BN254 VK + Pedersen + Auditor) | [`e6a8d99f...cb20b70`](https://stellar.expert/explorer/testnet/tx/e6a8d99f99552c2936c8d4a0438f8af770bc418c5f1df6cea00b56de2cb20b70) | `6495910` | `SUCCESS` |
+| Register Wise RSA-2048 DKIM Key | [`339198a8...124a84c6`](https://stellar.expert/explorer/testnet/tx/339198a8a5e3964a25a8d911ce2f9d65ce543cdfc80e209eee3b7672124a84c6) | `6495911` | `SUCCESS` |
+| Register Revolut RSA-2048 DKIM Key | [`ef1f7bf2...d48803e`](https://stellar.expert/explorer/testnet/tx/ef1f7bf24c5a115054c85e7070c04faf501084e952b1bf71a6cda3668d48803e) | `6495912` | `SUCCESS` |
+| LP Creates Corridor Order #1 (500 units) | [`87b3805c...0c49a6a`](https://stellar.expert/explorer/testnet/tx/87b3805c78503fe3da11fcafd112c004f0a7dd90dfa9d8ebb783769480c49a6a) | `6495913` | `SUCCESS` |
+| **Real Circom `snarkjs` BN254 Groth16 Claim ($50.00)** | [`91df5e4c...5e460d27`](https://stellar.expert/explorer/testnet/tx/91df5e4c347b1e04467342d11132fb1b4a9d8fbfe87737096fa999555e460d27) | `6495914` | `SUCCESS` |
+| **Confidential Pedersen Withdrawal ($50.00)** | [`c6a58431...edf8c75e`](https://stellar.expert/explorer/testnet/tx/c6a58431d6a02e9e041ec1eb6f53d2108d7d189306c006b9db05b433edf8c75e) | `6495915` | `SUCCESS` |
+| **Adversarial: 1-Byte Tampered Amount ($50.01)** | On-chain simulation on `CARZWY5F...EYCSSP` | — | **`Error(Contract, #7)` (`InvalidZkProof`)** |
+| **Adversarial: Replay Same Nullifier** | On-chain simulation on `CARZWY5F...EYCSSP` | — | **`Error(Contract, #6)` (`NullifierAlreadyUsed`)** |
 
 ---
 
@@ -136,7 +134,7 @@ We separate implemented cryptography from sprint simplifications with zero ambig
 
 | Component | Status | Exact Details |
 | :--- | :---: | :--- |
-| **Soroban `BN254` Groth16 Pairing Verification (`CAP-0074`)** | **100% Real On-Chain** | Executed natively via `env.crypto().bn254().pairing_check` on live Protocol 30 Testnet (`CDB3MQMU...REMUT`). |
+| **Soroban `BN254` Groth16 Pairing Verification (`CAP-0074`)** | **100% Real On-Chain (`Circom` + `snarkjs`)** | Real compiled R1CS circuit ([`circuits/orbitramp_claim.circom`](circuits/orbitramp_claim.circom): 32-bit range check, non-zero proof, 8-round MiMC nullifier preimage, recipient/blinding bind) proved via `snarkjs.groth16.fullProve()` and verified natively via `env.crypto().bn254().pairing_check` on Protocol 30 Testnet (`CARZWY5F...EYCSSP`). |
 | **Confidential Pedersen Commitments (`C = v*G + r*H`)** | **100% Real On-Chain** | Computed natively via `g1_mul` and `g1_add` on BN254; opening checked on-chain in `withdraw_confidential`. |
 | **Replay Nullifier & 1-Byte Tamper Rejection** | **100% Real On-Chain** | Verified live on Testnet (`Error(Contract, #7)` and `Error(Contract, #6)`) and across 24 Rust contract tests. |
 | **RSA-2048 DKIM Signature & Body Hash Verification** | **100% Real Crypto** | Verified with `node:crypto` RSA-SHA256 in [`lib/dkim.mjs`](lib/dkim.mjs); supports real `.eml` drag-and-drop with live DNS `TXT` lookup plus Testnet-registered Wise/Revolut RSA-2048 keys. |

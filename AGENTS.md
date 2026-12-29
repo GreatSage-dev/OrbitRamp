@@ -4,7 +4,7 @@
 
 ## Pinned Protocol 30 ("Bell") Stack
 - **Network:** Stellar Testnet (`https://soroban-testnet.stellar.org`, Protocol 30 "Bell")
-- **Deployed Contract ID:** `CDB3MQMUWKJNN5FIQXD3AEPFDDF3FC5JE3FOB2RRTBPJZ3OLSX4REMUT`
+- **Deployed Contract ID:** `CARZWY5FOIAFA3ZEW5OQQZFUWIDUEPT5VIDSGYISXG2XSG4AMHEYCSSP`
 - **Stellar CLI:** `30.1.0`
 - **Soroban Rust SDK:** `30.1.0` (native `CAP-0074`/`CAP-0080` BN254 Groth16 + Pedersen commitments, `CAP-0084` `MuxedAddress`, OpenZeppelin `zk-email` `DkimRegistry` pattern)
 - **JS SDK:** `@stellar/stellar-sdk` `17.5.0` (Node `22.12+`)

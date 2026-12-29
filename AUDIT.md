@@ -1,6 +1,6 @@
 # OrbitRamp — Second-Pass Adversarial Security & Compliance Audit (`AUDIT.md`)
 
-**Audited Baseline:** Stellar Protocol 30 Testnet (`CDB3MQMUWKJNN5FIQXD3AEPFDDF3FC5JE3FOB2RRTBPJZ3OLSX4REMUT`)
+**Audited Baseline:** Stellar Protocol 30 Testnet (`CARZWY5FOIAFA3ZEW5OQQZFUWIDUEPT5VIDSGYISXG2XSG4AMHEYCSSP`, Real Circom + `snarkjs` BN254 Groth16 VK)
 **Verification Pyramid:** `npm test` — **7 suites, 105 / 105 passing (`exit 0`)**.
 **Scope:** Security (`S`), State & Cryptographic Invariants (`B`), Submission & Honesty Compliance (`M`).
 
